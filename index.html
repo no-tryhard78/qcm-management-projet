@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Management de projet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobre, outil de révision, même esprit que le QCM marketing M1
+   IDEA: une copie d'examen Kedge : cartes blanches, une question à la fois
+   PICTURE: la question elle-même, au centre
+   COLOUR and TYPE: fond clair neutre, encre marine, vert/rouge pour la correction ; Inter
+   LAYOUT: colonne unique 760px, cartes empilées */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#15171b);--card:light-dark(#fff,#1e2127);--ink:light-dark(#1b2333,#e8eaee);--mut:light-dark(#5d6575,#9aa3b2);--line:light-dark(#e3e1dc,#2e333c);--nav:light-dark(#1f3354,#9db8e6);--navInk:light-dark(#fff,#0f1622);--chip:light-dark(#eef2f8,#263042);--ok:light-dark(#1d7a46,#4cc483);--okBg:light-dark(#e7f5ec,#173324);--ko:light-dark(#b42318,#ff7b70);--koBg:light-dark(#fdecea,#3a1d1b);--warn:light-dark(#b26a00,#f0b24a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) 16px 60px}
+h1{font-size:clamp(28px,5vw,36px);line-height:1.1;margin:0 0 8px}h2{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px}
+.btn{background:var(--nav);color:var(--navInk);border:0;padding:10px 18px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--ink);padding:6px 14px;font-size:14px;min-height:38px;border-radius:999px}
+.chip.on{background:var(--chip);border-color:var(--nav);font-weight:600}
+label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px}
+.prow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.rules{font-size:13px;color:var(--mut);margin-top:16px}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .bar{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:13px;color:var(--mut)}
+.q{font-size:18px;font-weight:600;line-height:1.4;margin:10px 0 16px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;font-size:16px;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--nav)}
+.opt.sel{border-color:var(--nav);background:var(--chip)}
+.opt.good{border-color:var(--ok);background:var(--okBg)}
+.opt.bad{border-color:var(--ko);background:var(--koBg)}
+.opt:disabled{cursor:default}
+.exp{border-left:3px solid var(--nav);padding:10px 14px;background:var(--chip);border-radius:0 10px 10px 0;margin:6px 0 14px;font-size:15px}
+.exp b.ok{color:var(--ok)}.exp b.ko{color:var(--ko)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:6px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}.timer.low{color:var(--ko)}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.grid button{width:40px;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+.grid button.ans{background:var(--chip);border-color:var(--nav)}.grid button.cur{outline:2px solid var(--nav)}
+.grid button.flag{border-color:var(--warn);color:var(--warn);font-weight:700}
+.grid button.g{background:var(--okBg);border-color:var(--ok)}.grid button.b{background:var(--koBg);border-color:var(--ko)}
+.score{font-size:44px;font-weight:700;line-height:1}
+.rev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.rev .q{font-size:16px;margin:4px 0 8px}.rev .a{font-size:15px;margin:2px 0}
+.a.ok{color:var(--ok)}.a.ko{color:var(--ko)}
+.hidden{display:none}
+</style>
+
+<div id="home">
+  <h1>QCM Management de projet</h1>
+  <p class="mut">Gestion de projets, Master Kedge (H. V. Grad). <span id="nTot"></span> questions couvrant les sessions 1 à 8 : notions, outils, calculs (PERT, VAN, TRI, payback, criticité) et une série « affirmation exacte ».</p>
+
+  <div class="card">
+    <h2>Examen blanc</h2>
+    <p class="mut">Format de l'examen blanc de la session 8 : 20 questions tirées au hasard, 30 minutes, correction à la fin. Tu peux marquer une question et y revenir.</p>
+    <button class="btn" id="goExam">Lancer l'examen blanc</button>
+  </div>
+
+  <div class="card">
+    <h2>Entraînement</h2>
+    <p class="mut">Correction après chaque réponse. Les réponses sont mélangées à chaque passage.</p>
+    <div class="chips" id="chips"></div>
+    <label class="ck"><input type="checkbox" id="shuf" checked> Questions dans un ordre aléatoire</label>
+    <label class="ck"><input type="checkbox" id="weak"> Seulement les questions pas encore maîtrisées</label>
+    <button class="btn" id="goTrain">Commencer</button>
+  </div>
+
+  <div class="card">
+    <div class="top"><h2>Ta progression</h2><button class="btn ghost" id="reset" style="min-height:36px;padding:4px 12px;font-size:13px">Remettre à zéro</button></div>
+    <p class="mut">Une question est maîtrisée si ta dernière réponse était juste. Enregistré sur ce navigateur uniquement.</p>
+    <div id="prog"></div>
+  </div>
+
+  <p class="rules">Examen final : sur ordinateur, calculatrice scientifique autorisée, IA et cours interdits. Arrivée 8h30, début 8h45. Les questions de ce QCM sont rédigées à partir des slides du cours ; les chiffres des exercices ont été recalculés.</p>
+</div>
+
+<div id="quiz" class="hidden">
+  <div class="top">
+    <button class="btn ghost" id="quit" style="min-height:38px;padding:4px 14px">← Accueil</button>
+    <span class="tag" id="qMeta"></span>
+    <span class="timer hidden" id="timer"></span>
+  </div>
+  <div class="card">
+    <div class="tag" id="qCat"></div>
+    <div class="q" id="qText"></div>
+    <div id="opts"></div>
+    <div id="expl"></div>
+    <div class="nav" id="qNav"></div>
+  </div>
+  <div class="card hidden" id="gridCard"><div class="tag">Questions (orange = marquée)</div><div class="grid" id="grid"></div></div>
+</div>
+
+<div id="result" class="hidden"></div>
+
+<script>
+{
+const CATS=[
+ ["fond","Fondamentaux (S1)"],
+ ["plan","Planification, Gantt, PERT (S2, S8)"],
+ ["cout","Coûts et rentabilité (S3, S7)"],
+ ["pp","Parties prenantes, SMART (S4)"],
+ ["raci","Gouvernance, RACI, risques (S5)"],
+ ["pilot","Réunions, pilotage, approches (S6, S8)"],
+ ["calc","Calculs"],
+ ["vrai","Affirmation exacte"]
+];
+// [cat, question, [bonne réponse, fausse, fausse, fausse], explication]
+const Q=[
+// ---------- FONDAMENTAUX
+["fond","Quelle caractéristique distingue un projet d'une activité récurrente ?",["Il est temporaire, avec un début et une fin clairement définis","Il maintient les activités existantes de l'entreprise","Il se déroule dans un environnement stable et maîtrisé","Il génère un cash-flow positif dès le départ"],"Un projet est temporaire, crée quelque chose de nouveau, est planifié par étapes et livrables, avec des ressources identifiées."],
+["fond","Laquelle de ces caractéristiques n'appartient PAS à la définition d'un projet vue en cours ?",["Il se répète à l'identique chaque année","Il crée quelque chose de nouveau","Il est planifié et géré selon des étapes et des livrables","Il mobilise des ressources identifiées (argent, personnel, machines)"],"Un projet est unique et temporaire. La répétition à l'identique relève du mode récurrent (run)."],
+["fond","Le mode « projet », par opposition au mode « récurrent », se caractérise par :",["Une forte incertitude et un cash-flow négatif au départ","Une faible incertitude et des actions maîtrisées","Une organisation stable","Le maintien des activités qui font tourner l'entreprise"],"Mode projet : environnement inconnu, organisation innovante et temporaire, forte incertitude, cash-flow négatif (on investit avant le retour), crée les activités futures."],
+["fond","Le mode « récurrent » (run) :",["Maintient les activités existantes qui font tourner l'entreprise","Crée les activités futures pour sécuriser l'avenir","Implique une forte incertitude et des degrés de liberté","Nécessite d'investir avant d'obtenir un retour"],"Le mode récurrent repose sur une organisation stable, une faible incertitude et un cash-flow positif."],
+["fond","Pourquoi le mode projet présente-t-il un cash-flow négatif ?",["Parce qu'il faut investir avant d'obtenir un retour","Parce que les projets ne sont jamais rentables","Parce que le chef de projet ne gère pas le budget","Parce que les coûts indirects sont exclus"],"Le projet consomme des ressources avant de produire de la valeur : on investit d'abord."],
+["fond","Un programme est :",["Un ensemble de projets coordonnés pour atteindre des objectifs plus larges","Un projet de très longue durée piloté par un chef de projet","La liste des tâches d'un projet","Un synonyme de portefeuille"],"Programme : objectifs stratégiques, périmètre large englobant plusieurs projets, long terme, piloté par un directeur de programme."],
+["fond","Qui pilote un programme ?",["Un directeur de programme","Un chef de projet","Le comité de pilotage uniquement","Le sponsor uniquement"],"Le projet est piloté par un chef de projet ; le programme par un directeur de programme."],
+["fond","Quelle est la différence de durée entre projet et programme ?",["Le projet a un calendrier fixe ; le programme dure jusqu'à l'atteinte des objectifs","Le programme est toujours plus court que le projet","Les deux ont un calendrier fixe identique","Le projet est long terme, le programme temporaire"],"Projet : temporaire, calendrier fixe. Programme : long terme, jusqu'à l'atteinte des objectifs stratégiques."],
+["fond","« Livrer des Jeux Olympiques réussis » avec la construction du Village olympique, la rénovation du Stade de France et la sécurité est un exemple de :",["Programme","Projet","Portefeuille","Livrable"],"Exemple du cours : Paris 2024 est un programme regroupant plusieurs projets coordonnés."],
+["fond","Le portefeuille se situe :",["Au-dessus des programmes et des projets, avec des implications stratégiques","Entre le projet et ses tâches","Au même niveau que le programme","En dessous des projets"],"Hiérarchie : portefeuille > programmes > projets. Il est piloté globalement."],
+["fond","Un groupe hôtelier regroupe ses programmes « Digitalisation », « Expansion Asie » et « RSE et décarbonation » pour sa croissance à horizon 2030. C'est :",["Un portefeuille","Un programme","Un projet","Une charte projet"],"Exemple du cours : plusieurs programmes pilotés globalement = portefeuille."],
+["fond","La refonte de l'appli mobile, dans le cadre de « devenir une banque 100 % digitale d'ici 2027 », est :",["Un projet au sein d'un programme","Un portefeuille","Un programme","Un jalon"],"La transformation digitale est le programme ; la refonte de l'appli est un des projets qui le composent."],
+["fond","La gestion de projet consiste à :",["Planifier, organiser, exécuter et suivre des activités pour atteindre des objectifs dans un délai, un budget et un périmètre donnés","Gérer uniquement le budget d'un projet","Maintenir les opérations courantes de l'entreprise","Sélectionner les projets du portefeuille"],"Définition du cours, avec la mise en œuvre d'outils, techniques, connaissances et compétences du lancement à l'achèvement."],
+["fond","Quelle activité ne figure PAS dans la liste des activités du project manager vue en session 1 ?",["Recruter les actionnaires","Définir le périmètre","Gestion des risques","Suivre l'avancement"],"Activités : planifier, définir le périmètre, organiser les ressources, budget et contrôle des coûts, gestion des risques, communiquer, suivre l'avancement."],
+["fond","Dans quel ordre se déroule le cycle de vie d'un projet présenté en cours ?",["Planification > Réalisation > Évaluation","Réalisation > Planification > Évaluation","Évaluation > Planification > Réalisation","Initiation > Clôture > Réalisation"],"Planification (conception, définition, initiation) > Réalisation > Évaluation."],
+["fond","Dans le cycle de vie, la phase de planification comprend :",["Conception, définition, initiation","Exécution, contrôle, clôture","Lancement, réalisation, bilan","Réception, levée des réserves, passation"],"Slide « cycle de vie » : sous la planification figurent conception, définition et initiation."],
+["fond","Les trois contraintes du triangle de la gestion de projet sont :",["Coût, délai (temps), périmètre","Coût, qualité, risque","Délai, ressources, communication","Budget, parties prenantes, qualité"],"Triangle Cost / Time / Scope, avec la qualité au centre."],
+["fond","Le triangle de la gestion de projet est aussi appelé :",["Triple contrainte ou triangle de fer","Matrice pouvoir/intérêt","Triangle de Gantt","Cycle de Deming"],"Slide session 1 : triple contrainte ou triangle de fer."],
+["fond","Que place-t-on au centre du triangle coût / délai / périmètre ?",["La qualité","Le risque","Le sponsor","Le budget"],"La qualité est au centre : elle résulte de l'équilibre entre les trois contraintes."],
+["fond","Selon le cours, peut-on respecter les 3 contraintes simultanément ?",["Non, il faut arbitrer entre elles","Oui, toujours avec un bon planning","Oui, si le budget est suffisant","Seulement en approche agile"],"Le cours indique qu'on ne peut pas respecter les 3 contraintes en même temps : le chef de projet arbitre."],
+["fond","Dans le diagramme « Cheap / Fast / Good », que donne l'intersection Cheap + Good ?",["Late (en retard)","Expensive (cher)","Minimal","Nonexistent"],"Bon et pas cher = lent. Fast + Good = expensive ; Cheap + Fast = minimal ; les trois à la fois = nonexistent."],
+["fond","Dans le diagramme « Cheap / Fast / Good », que donne l'intersection Fast + Good ?",["Expensive","Late","Minimal","Nonexistent"],"Rapide et bon = cher."],
+["fond","Dans le diagramme « Cheap / Fast / Good », le centre (les trois à la fois) correspond à :",["Nonexistent","Expensive","Minimal","Late"],"Obtenir à la fois pas cher, rapide et bon n'existe pas : c'est l'illustration de la triple contrainte."],
+["fond","Le périmètre (scope) d'un projet permet de :",["Délimiter le projet et définir précisément objectifs, échéances et livrables","Calculer la VAN du projet","Répartir les rôles R, A, C, I","Classer les risques par criticité"],"Définition du périmètre, session 1."],
+["fond","Quel bénéfice n'est PAS attribué à un périmètre bien défini ?",["Supprimer tout risque du projet","Gérer les attentes des parties prenantes et obtenir leur adhésion","Éviter la dérive des objectifs (goal drift)","Permettre un budget et une planification des ressources appropriés"],"Le périmètre limite les risques, il ne les supprime pas."],
+["fond","Le « goal drift » désigne :",["La dérive des objectifs en cours de projet","Le retard sur le chemin critique","L'écart entre coût estimé et coût réel","La perte d'intérêt d'une partie prenante"],"Un périmètre clair évite la dérive des objectifs."],
+["fond","Quelles sont les trois difficultés de définition du périmètre illustrées en cours ?",["Objectifs pas clairs, besoin non communiqué, changement pendant le projet","Budget trop faible, équipe trop petite, délai trop court","Absence de Gantt, absence de PERT, absence de RACI","Trop de parties prenantes, trop de risques, trop de réunions"],"Les trois slides : objectifs pas clairs, besoin non communiqué, changement pendant le projet."],
+["fond","Cas du site du BDE livré en 48h puis entièrement à refaire. Qu'aurait dû faire le chef de projet avant de commencer ?",["Rédiger et faire valider une charte projet / le périmètre","Lancer directement le développement pour gagner du temps","Calculer le TRI du site","Construire la matrice de criticité"],"Le cas illustre un besoin non exprimé : il fallait clarifier et valider le périmètre (charte) avant d'agir."],
+["fond","La charte projet est :",["Un contrat de clarté entre le chef de projet et le commanditaire, écrit avant de commencer et validé par toutes les parties","Le compte-rendu de la réunion de clôture","Le planning détaillé des tâches","Le registre des risques"],"Définition session 1."],
+["fond","Quand la charte projet doit-elle être rédigée ?",["Avant de commencer le projet","Pendant la réalisation","À la clôture","Uniquement en cas de conflit"],"Elle est écrite AVANT de commencer et validée par toutes les parties."],
+["fond","Lequel de ces éléments ne fait PAS partie de la charte projet listée en cours ?",["Le compte-rendu des réunions de suivi","Les objectifs SMART","Les jalons","Les risques / contraintes"],"Charte : titre, équipe, description, objectifs SMART, livrables, périmètre, jalons, budget, risques/contraintes."],
+["fond","Pourquoi la charte projet est-elle importante ?",["Toute nouvelle demande devient une modification à négocier, pas un sous-entendu","Elle remplace le diagramme de Gantt","Elle dispense de gérer les risques","Elle fixe le taux d'actualisation"],"Le périmètre écrit et validé sert de référence en cas de désaccord et force à réfléchir avant d'agir."],
+["fond","Un livrable est :",["Un résultat concret, tangible ou intangible, attendu à l'issue d'une étape ou du projet","Un événement clé marquant la fin d'une étape","Une tâche du WBS non estimable","Une réunion de passation"],"Définition du livrable (document, rapport, logiciel, prototype...)."],
+["fond","Lequel de ces livrables est intangible ?",["Un rapport d'audit","Un bâtiment","Un prototype","Un manuel imprimé"],"Intangibles : logiciel, rapport d'audit, stratégie marketing, formation. Tangibles : bâtiment, prototype, manuel imprimé."],
+["fond","Lequel de ces livrables est tangible ?",["Un prototype","Un logiciel","Une formation","Une stratégie marketing"],"Tangible = élément physique ou matériel."],
+["fond","Un jalon (milestone) est :",["Un événement clé qui marque la fin d'une étape importante ou un point de contrôle, souvent un go/no-go","Un résultat concret remis au client","Une tâche de durée longue","Une réserve budgétaire"],"Exemple du cours pour la fête d'anniversaire : « Budget défini »."],
+["fond","Quelle est la durée d'un jalon ?",["Nulle : c'est un événement, pas une tâche","Une semaine","Égale à la marge totale","Égale à la durée de la phase"],"Un jalon marque un moment (point de contrôle) ; il est représenté par un losange sur le Gantt."],
+// ---------- PLANIFICATION
+["plan","Quel avantage d'une bonne gestion du temps est cité en cours ?",["Elle évite les pénalités ou la perte de confiance liées aux retards","Elle supprime le besoin de budget","Elle rend inutile le chemin critique","Elle remplace la gestion des risques"],"Autres bénéfices : utilisation efficace des ressources, moins de goulots, moins d'erreurs de dernière minute, confiance des parties prenantes."],
+["plan","La gestion du temps comprend :",["L'enchaînement des activités, l'estimation de leur durée, l'élaboration et le suivi du planning","Uniquement le diagramme de Gantt","Le calcul de la VAN","La matrice pouvoir/intérêt"],"Définition de la session 2."],
+["plan","WBS signifie :",["Work Breakdown Structure","Work Budget System","Weekly Business Schedule","Workflow Baseline Structure"],"Décomposition du projet en éléments plus petits et gérables."],
+["plan","Jusqu'à quel niveau faut-il décomposer un WBS ?",["Jusqu'à ce que la tâche soit assignable et estimable (durée, coût, responsable)","Jusqu'à 3 niveaux maximum, toujours","Jusqu'à obtenir 100 tâches","Jusqu'au niveau des jalons uniquement"],"Règle du cours : aller jusqu'au niveau où la tâche devient assignable et estimable."],
+["plan","Dans le WBS de la fête d'anniversaire, « 2.1.2 Réserver » est :",["Une sous-tâche de « 2.1 Choix du lieu »","Un lot de premier niveau","Un jalon","Une dépendance externe"],"La numérotation indique la hiérarchie : 2 Lieu > 2.1 Choix du lieu > 2.1.2 Réserver."],
+["plan","Le « planning », par opposition au « scheduling » :",["Définit le périmètre, les objectifs et les étapes : le quoi et le comment (stratégique)","Fixe les dates et les personnes de chaque tâche (tactique)","Calcule le chemin critique","Est réalisé après la clôture"],"Planning = stratégique ; scheduling = tactique (dates et responsables)."],
+["plan","Le « scheduling » porte principalement sur :",["Les dates des tâches et les personnes chargées de les effectuer","Les objectifs stratégiques du projet","Le choix entre plusieurs projets","Les parties prenantes externes"],"C'est la partie tactique : enchaînement et calendrier des tâches."],
+["plan","« Les murs d'une maison doivent être construits avant le toit » est une dépendance :",["Obligatoire (stricte)","Facultative","Externe","Lag"],"Dépendance liée à la nature même du travail."],
+["plan","« Envoyer les invitations avant de finaliser le repas » (par habitude) est une dépendance :",["Facultative","Obligatoire","Externe","Stricte"],"Facultative : on pourrait faire autrement, mais on choisit cet ordre par préférence ou habitude."],
+["plan","« Récupérer le gâteau à la pâtisserie » est une dépendance :",["Externe","Obligatoire","Facultative","Interne stricte"],"Elle dépend d'un élément extérieur hors du contrôle du projet."],
+["plan","Quelle question permet d'identifier une dépendance obligatoire ?",["Est-ce que logiquement je peux faire la tâche 1 avant la tâche 2 ?","Est-ce que je le fais par habitude ?","Est-ce que cela dépend d'un acteur extérieur ?","Est-ce que la tâche est sur le chemin critique ?"],"Questions du cours : logique (obligatoire), habitude (facultative), élément extérieur (externe)."],
+["plan","La relation la plus utilisée dans les projets est :",["Fin-Début : l'activité précédente doit se terminer avant que la suivante commence","Début-Début","Fin-Fin","Début-Fin"],"Le cours indique que la plupart des projets utilisent la relation Fin-Début (FS)."],
+["plan","« A FS+5 B » signifie :",["A doit finir avant que B commence, plus 5 jours","A et B commencent en même temps","B doit finir 5 jours avant A","A doit commencer 5 jours avant que B finisse"],"Finish-to-Start avec un délai (lag) de 5 jours."],
+["plan","Une relation SS (Start-to-Start) signifie :",["C doit commencer avant que D puisse commencer","C doit finir avant que D commence","C doit finir avant que D puisse finir","C doit commencer avant que D puisse finir"],"Slide « La préséance »."],
+["plan","Une relation FF (Finish-to-Finish) signifie :",["E doit finir avant que F puisse finir","E doit finir avant que F commence","E doit commencer avant que F commence","E doit commencer avant que F finisse"],"FF : contrainte sur les fins."],
+["plan","Une relation SF (Start-to-Finish) signifie :",["G doit commencer avant que H puisse finir","G doit finir avant que H commence","G doit finir avant que H finisse","G et H doivent commencer ensemble"],"SF est la relation la plus rare."],
+["plan","La préséance définit :",["L'ordre/la priorité entre les activités et comment la dépendance se traduit dans le temps (FS, SS, FF, SF)","Pourquoi une tâche dépend d'une autre (obligatoire, facultative, externe)","Le coût de chaque activité","Le responsable de chaque activité"],"Séquencement = pourquoi ; type de relation (préséance) = comment dans le temps."],
+["plan","Séquencement et préséance sont :",["Deux classifications différentes à appliquer à une même tâche","Deux synonymes","Deux méthodes de calcul du chemin critique","Deux types de livrables"],"Pour une même tâche, on se demande pourquoi elle dépend de l'autre (séquencement) et comment cela se traduit dans le temps (relation)."],
+["plan","Le « lead time » (avance, chevauchement) :",["Permet à une tâche dépendante de commencer avant la fin de la précédente, pour raccourcir le projet","Ajoute un temps d'attente entre deux tâches","Est la marge totale d'une tâche","Est la durée du chemin critique"],"Exemple : commencer à envoyer les invitations aux proches avant la toute dernière relecture."],
+["plan","Le « lag time » :",["Est un temps d'attente ajouté entre deux tâches","Permet de commencer une tâche avant la fin de la précédente","Est la durée optimiste d'une tâche","Est le retard sur un jalon"],"Exemple : envoi des invitations à J1, relance des sans-réponse à J7."],
+["plan","« Envoi des invitations à J1, relance à J7 » illustre :",["Un lag time","Un lead time","Une dépendance externe","Un chemin critique"],"On ajoute délibérément un délai d'attente entre les deux tâches."],
+["plan","Qui a créé le diagramme de Gantt, et quand ?",["Henry Laurence Gantt, dans les années 1910","La US Navy, dans les années 1950","Bernard Roy, dans les années 1960","Philippe Ruiz, dans les années 2000"],"Gantt : années 1910. PERT : US Navy. MPM : Bernard Roy."],
+["plan","Dans un diagramme de Gantt, l'axe vertical à gauche présente :",["La liste des tâches/activités","Le temps","Les coûts cumulés","Les parties prenantes"],"Tâches à gauche verticalement ; axe temporel horizontal en haut."],
+["plan","Dans un diagramme de Gantt, comment sont représentés les jalons ?",["Par des losanges","Par des cercles reliés par des flèches","Par des barres horizontales","Par une ligne verticale"],"Losanges (jaunes sur la slide) pour les événements majeurs, décisions et livrables."],
+["plan","Dans un Gantt, la « ligne de date » est :",["Une ligne verticale qui met en évidence la date du jour","La durée totale du projet","La barre de la tâche critique","Le jalon de fin"],"Elle permet de voir où en est le projet aujourd'hui."],
+["plan","Quel est un inconvénient du diagramme de Gantt ?",["Il ne met pas automatiquement en évidence les conflits de ressources","Il n'affiche pas l'avancement des tâches","Il ne montre pas de calendrier","Il est inutilisable avec les parties prenantes"],"Autres inconvénients : difficile à lire si trop de tâches, difficulté à signaler risques et problèmes."],
+["plan","Quel est un avantage du diagramme de Gantt ?",["Il fournit un calendrier clair et facilite les échanges avec les parties prenantes","Il identifie automatiquement le chemin critique","Il calcule les marges libres","Il met en évidence les conflits de ressources"],"Avantages : calendrier clair, état d'avancement, étapes clés, communication."],
+["plan","PERT signifie :",["Program Evaluation and Review Technique","Project Execution and Resource Tracking","Planning, Estimation, Risk, Time","Program Estimation and Return Technique"],"Méthode américaine développée par la US Navy."],
+["plan","L'objectif principal du PERT est de :",["Déterminer le temps minimum nécessaire à la réalisation du projet en analysant durées et dépendances","Suivre les dépenses réelles","Répartir les responsabilités","Classer les parties prenantes"],"Le PERT organise les tâches en réseau pour faire apparaître liens, délais et interdépendances."],
+["plan","GANTT vs PERT : quelle affirmation est correcte ?",["Le Gantt suit l'avancement pendant la mise en œuvre ; le PERT optimise les tâches avant le démarrage","Le PERT suit l'avancement ; le Gantt optimise avant le démarrage","Les deux sont identiques","Le Gantt identifie le chemin critique, pas le PERT"],"Session 2 et 8 : les deux outils sont complémentaires."],
+["plan","Selon la session 8, le PERT permet surtout de :",["Comprendre les relations entre les tâches et identifier le chemin critique","Visualiser les tâches sur un calendrier","Suivre les dépenses","Rédiger la charte"],"Le Gantt visualise sur un calendrier ; le PERT montre les relations et le chemin critique."],
+["plan","Dans la méthode PERT, les tâches sont représentées par :",["Des flèches reliant des étapes (cercles)","Des rectangles","Des barres horizontales","Des losanges"],"PERT : étapes = cercles, tâches = flèches."],
+["plan","Dans la méthode MPM, les tâches sont représentées par :",["Des rectangles, les flèches indiquant seulement les dépendances","Des flèches entre des cercles","Des barres horizontales","Des losanges"],"MPM (Méthode des Potentiels Métra) : tâches dans des rectangles."],
+["plan","Qui a créé la méthode MPM ?",["Bernard Roy (méthode française)","La US Navy","Henry Gantt","Philippe Ruiz"],"MPM = méthode française de Bernard Roy ; PERT = méthode américaine de la US Navy."],
+["plan","Quelle est la formule de la durée estimée d'une tâche (estimation 3 points) ?",["(O + 4M + P) / 6","(O + M + P) / 3","(O + 2M + P) / 4","(4O + M + P) / 6"],"O = optimiste, M = plus probable, P = pessimiste. M est pondéré par 4."],
+["plan","Pour calculer les dates au plus tôt, quand plusieurs tâches convergent vers une même étape, on retient :",["La valeur la plus élevée","La valeur la plus faible","La moyenne","La valeur de la tâche la plus courte"],"On ne peut commencer qu'une fois toutes les tâches précédentes terminées : on prend le maximum."],
+["plan","Les dates au plus tard se calculent :",["À reculons, en partant de la dernière étape et en soustrayant les durées","De gauche à droite en additionnant les durées","En prenant la moyenne des dates au plus tôt","Uniquement pour les tâches critiques"],"On part de la date de fin et on remonte le réseau."],
+["plan","La marge libre est :",["Le temps dont une tâche peut être retardée sans repousser le début au plus tôt des tâches suivantes","Le temps dont une tâche peut être retardée sans retarder la fin du projet","La durée du chemin critique","L'écart entre durée pessimiste et optimiste"],"Marge libre = date au plus tôt de l'étape suivante − durée − date au plus tôt de l'étape précédente."],
+["plan","La marge totale est :",["Le délai dont une tâche dispose sans retarder la date de fin du projet","Le délai sans retarder la tâche suivante","La somme des marges libres du projet","La durée totale du projet"],"Marge totale = date au plus tard de l'étape suivante − durée − date au plus tôt de l'étape précédente."],
+["plan","Formule de la marge totale (PERT) :",["Date au plus tard de l'étape suivante − durée − date au plus tôt de l'étape précédente","Date au plus tôt de l'étape suivante − durée − date au plus tôt de l'étape précédente","Date au plus tard − date au plus tôt de l'étape suivante","(O + 4M + P) / 6"],"La marge libre utilise la date au plus tôt de l'étape suivante, la marge totale la date au plus tard."],
+["plan","En MPM (session 8), la marge libre se calcule comme :",["Début au plus tôt du successeur − fin au plus tôt de la tâche","Fin au plus tard − fin au plus tôt","Début au plus tard − début au plus tôt","Durée × fréquence"],"Slide « Étape 5 : la marge libre » : early start successor − early finish predecessor."],
+["plan","Quelle relation est toujours vraie ?",["Marge libre ≤ marge totale","Marge libre > marge totale","Marge libre = marge totale pour toutes les tâches","Marge totale = 0 pour toutes les tâches"],"Retarder une tâche sans gêner sa suivante ne retarde jamais la fin du projet, l'inverse n'est pas vrai."],
+["plan","Le chemin critique est :",["Le chemin le plus long du réseau, passant par les tâches à marge totale nulle","Le chemin le plus court du réseau","Le chemin avec le plus de tâches","Le chemin le plus coûteux"],"Il donne la durée minimale du projet."],
+["plan","Combien de chemins critiques un projet comporte-t-il ?",["Toujours au moins un","Jamais plus d'un","Zéro si le planning est bien fait","Autant que de jalons"],"Il existe toujours au moins un chemin critique (il peut y en avoir plusieurs)."],
+["plan","Si une tâche du chemin critique prend 2 jours de retard :",["Toute la fin du projet est retardée de 2 jours","Seule la tâche suivante est retardée","Le retard est absorbé par sa marge libre","Le chemin critique disparaît"],"Une tâche critique a une marge totale nulle : tout retard décale la fin du projet."],
+["plan","Dans le pavé MPM de la session 8, que désigne « e » ?",["Le début au plus tard","La fin au plus tard","La marge libre","La durée"],"a = durée, b = début au plus tôt, c = fin au plus tôt, d = fin au plus tard, e = début au plus tard, f = marge totale, g = marge libre."],
+["plan","Dans le pavé MPM, que désigne « f » ?",["La marge totale","La marge libre","La fin au plus tôt","Le nom de la tâche"],"f = total float/margin ; g = free float."],
+["plan","Dans le pavé MPM, que désigne « c » ?",["La fin au plus tôt","Le début au plus tôt","La fin au plus tard","La durée"],"b = early start, c = early finish."],
+["plan","Quel élément n'est PAS dans la liste de ce que permet le PERT (session 8) ?",["Répartir le budget entre les lots","Identifier les dépendances entre les tâches","Estimer la durée du projet","Savoir quelles tâches peuvent prendre du retard sans retarder la fin"],"PERT : identifier les tâches, les dépendances, estimer la durée, identifier le chemin critique, repérer les tâches à marge."],
+["plan","Étude de marché (compote) : quel est le chemin critique ?",["A - B - C - E - G - I - J","A - B - D - F - H - I - J","A - B - C - D - I - J","A - G - I - J"],"La branche qualitative (C 0,5 + E 0,5 + G 5 = 6 jours) est plus longue que la quantitative (D 0,5 + F 0,5 + H 1 = 2 jours)."],
+["plan","Étude de marché (compote) : quelle est la durée totale du projet ?",["13 jours","11 jours","9 jours","15 jours"],"A(1) + B(2) + C(0,5) + E(0,5) + G(5) + I(2) + J(2) = 13 jours."],
+["plan","Étude de marché (compote) : quelle est la marge totale de la tâche D (préparer l'enquête quanti) ?",["4 jours","0 jour","0,5 jour","2 jours"],"La branche quanti dure 2 jours contre 6 pour la quali : 4 jours de marge totale. Sa marge libre est 0."],
+["plan","Étude de marché (compote) : quelle est la marge libre de H (envoyer l'enquête quanti) ?",["4 jours","0 jour","1 jour","8 jours"],"H finit au plus tôt à 5, I démarre au plus tôt à 9 : marge libre = 9 − 1 − 4 = 4."],
+["plan","Étude de marché (compote) : pourquoi la marge libre de D vaut 0 alors que sa marge totale vaut 4 ?",["Tout retard de D décale le début au plus tôt de F, mais pas la fin du projet","Parce que D est sur le chemin critique","Parce que D n'a pas de successeur","Parce que D est une dépendance externe"],"La marge de la branche quanti est « portée » par la dernière tâche H."],
+// ---------- COÛTS
+["cout","Le coût d'un projet est :",["L'ensemble des ressources financières nécessaires pour réaliser tous les livrables, du début à la fin","Uniquement le coût du matériel acheté","Le prix de vente du livrable","La VAN du projet"],"Définition session 3. Le coût est aussi une prévision, pas seulement une addition de dépenses."],
+["cout","La gestion des coûts comprend :",["Planification, estimation, budgétisation, financement, gestion et contrôle des coûts","Uniquement la comptabilisation des factures","Le calcul du chemin critique","La rédaction des objectifs SMART"],"But : réaliser le projet dans le respect du budget approuvé."],
+["cout","Quand commence la gestion des coûts ?",["Dès le lancement du projet, et se poursuit pendant la planification","Uniquement à la clôture","Après le premier dépassement","Pendant la réalisation seulement"],"Le budget est l'un des premiers éléments à définir ; à la fin on compare coûts estimés et réels."],
+["cout","Que fait le chef de projet une fois le projet achevé, côté coûts ?",["Il compare les coûts estimés aux coûts réels pour en tirer des enseignements","Il recalcule le chemin critique","Il supprime la contingence","Il refait la charte"],"Retour d'expérience pour les projets suivants."],
+["cout","Quel type de coût correspond aux bureaux, assurances et frais administratifs ?",["Les frais indirects (overheads)","La main-d'œuvre","Les prestataires externes","La contingence"],"Types : main-d'œuvre, matériel et fournitures, prestataires externes, équipements et outils, frais indirects, marge de risque."],
+["cout","La sous-traitance, les consultants et freelances relèvent :",["Des prestataires externes","Des frais indirects","Des équipements et outils","De la main-d'œuvre interne"],"Liste des types de coût, session 3."],
+["cout","L'estimation par analogie consiste à :",["Se baser sur des projets passés similaires","Se baser sur des caractéristiques quantifiables (surface, lignes de code)","Faire la moyenne pondérée optimiste/probable/pessimiste","Additionner chaque tâche du WBS"],"Analogie = anciens projets."],
+["cout","L'estimation paramétrique consiste à :",["Se baser sur des calculs et caractéristiques quantifiables (surface, nombre de lignes de code, taille d'équipe)","Se baser sur un projet passé similaire","Demander l'avis d'un expert","Ajouter 10 % de contingence"],"Exemple : coût au m² × surface."],
+["cout","Dans l'estimation 3 points, le scénario pessimiste (P) correspond à :",["La majorité des risques identifiés se réalisent, à un coût maximal","Des conditions normales de travail","Un déroulement parfait sans incident","Le budget validé par le sponsor"],"O = idéal, M = réaliste, P = scénario noir."],
+["cout","La contingence est :",["Une réserve financière pour absorber les dépenses imprévues et risques non planifiés","Une somme allouée à un sujet particulier encore à définir","Le bénéfice attendu du projet","Le coût de la main-d'œuvre"],"Ne pas confondre avec la provision, allouée à un sujet particulier."],
+["cout","Quel pourcentage de contingence le cours recommande-t-il ?",["5 à 10 % du coût total","1 à 2 %","20 à 30 %","50 %"],"Slide « La contingence » : 5 à 10 % du coût total."],
+["cout","Quelle différence entre contingence et provision ?",["La provision est allouée à un sujet particulier encore à définir ; la contingence couvre les imprévus","Aucune différence","La contingence est toujours supérieure à 50 % du budget","La provision couvre les imprévus, la contingence un sujet identifié"],"Session 3."],
+["cout","Le CBS (Cost Breakdown Structure) consiste à :",["Identifier les éléments qui déterminent le prix d'un produit, d'un service ou d'un livrable","Décomposer le projet en tâches assignables","Classer les risques","Mesurer la satisfaction des parties prenantes"],"Analyse de la structure des coûts. Lien avec les achats : exemple du coût EXW et du RFQ."],
+["cout","L'estimation « top down » :",["Se fait tôt, avec peu d'informations : rapide mais peu précise","Agrège le détail du WBS : précise mais longue","Est toujours plus précise que le bottom up","Se fait uniquement à la clôture"],"Session 7."],
+["cout","L'estimation « bottom up » :",["S'appuie souvent sur le WBS : précise mais longue et coûteuse à établir","Est réalisée au tout début avec peu d'informations","Est rapide mais imprécise","Ne tient pas compte des tâches"],"Avantage : précision ; inconvénient : temps et coût d'élaboration."],
+["cout","La courbe cumulative des coûts a une forme typique en :",["S (S-curve)","U","Ligne droite descendante","Cloche"],"Démarrage lent, accélération en réalisation, ralentissement en fin de projet."],
+["cout","Le ROI (Return On Investment) répond à la question :",["Quel montant rapportera le projet, pour comparer l'investissement à son rendement ?","Quelle est la durée minimale du projet ?","Qui valide les livrables ?","Quel risque est le plus critique ?"],"Session 7."],
+["cout","Le seuil de rentabilité (payback period) correspond à :",["La durée nécessaire pour que les flux positifs remboursent exactement l'investissement initial","Le taux qui annule la VAN","La richesse nette créée par le projet","Le coût maximal acceptable"],"Plus il est court, plus le projet est jugé avantageux et peu risqué."],
+["cout","Principal inconvénient du payback :",["Il ne prend pas en compte la valeur temporelle de l'argent","Il est difficile à calculer","Il est exprimé en pourcentage","Il dépend du taux d'actualisation"],"Le payback n'actualise pas les flux."],
+["cout","La VAN mesure :",["La richesse nette créée par le projet, flux futurs actualisés moins investissement initial","Le taux de rentabilité annuel","Le temps de remboursement","La somme non actualisée des recettes"],"Unité : montant monétaire."],
+["cout","Pourquoi actualiser les flux futurs ?",["Parce qu'un euro aujourd'hui vaut plus qu'un euro demain (placement, inflation, risque)","Pour gonfler la rentabilité","Parce que la loi l'impose","Pour convertir en devise étrangère"],"Session 7 : l'argent placé rapporte des intérêts, l'inflation réduit le pouvoir d'achat, attendre comporte un risque."],
+["cout","Selon le cours, le taux d'actualisation est égal à :",["Taux d'intérêt bancaire + prime de risque","Taux d'inflation − prime de risque","TRI du projet","VAN / investissement"],"Généralement fixé par la direction financière."],
+["cout","Quel taux d'actualisation les entreprises utilisent-elles en général selon le cours ?",["Entre 10 et 15 %","Entre 0 et 2 %","Entre 25 et 30 %","Exactement 5 %"],"Inflation + satisfaction des actionnaires."],
+["cout","Qui définit généralement le taux d'actualisation ?",["La direction financière","Le chef de projet","Le client","Le fournisseur"],"Slide VAN session 7."],
+["cout","VAN > 0 signifie :",["Le projet crée de la valeur : il est rentable","Le projet couvre tout juste le rendement exigé","Le projet détruit de la valeur","Le TRI est inférieur au taux d'actualisation"],"VAN = 0 : couvre exactement le rendement exigé ; VAN < 0 : détruit de la valeur."],
+["cout","VAN = 0 signifie :",["Le projet rembourse le capital et offre exactement le rendement minimum exigé, sans créer de richesse","Le projet est déficitaire","Le projet n'a pas de flux","Le payback est nul"],"Dans ce cas TRI = taux d'actualisation."],
+["cout","Entre plusieurs projets, on choisit par défaut :",["Celui qui présente la VAN la plus élevée","Celui qui présente la VAN la plus faible","Celui dont l'investissement est le plus élevé","Celui qui a le plus de jalons"],"Règle de décision de la VAN."],
+["cout","Quelle est une limite de la VAN citée en cours ?",["La difficulté à déterminer le taux d'actualisation et les flux futurs","Elle ignore la valeur temporelle de l'argent","Elle est exprimée en années","Elle ne permet pas de comparer des projets"],"Le taux à 1 an n'est pas celui à 10 ans, et le futur est par définition inconnu."],
+["cout","Le TRI est :",["Le taux d'actualisation qui rend la VAN égale à zéro","Le temps de retour sur investissement","La différence entre recettes et dépenses","Le taux d'intérêt bancaire"],"On pose VAN = 0 et on cherche le taux (Excel : fonction TRI)."],
+["cout","Règle de décision du TRI :",["Accepter si TRI > taux d'actualisation","Accepter si TRI < taux d'actualisation","Accepter si TRI = 0","Choisir le TRI le plus faible"],"TRI = taux : projet à l'équilibre ; TRI < taux : non rentable."],
+["cout","Un projet a un TRI de 4 % pour un taux d'actualisation de 6 %. Conclusion :",["Le projet n'est pas rentable","Le projet est rentable","Le projet est à l'équilibre","On ne peut rien conclure"],"TRI inférieur au taux exigé = projet non rentable (et VAN < 0)."],
+["cout","Un investissement n'est retenu que si son TRI est :",["Suffisamment supérieur au taux d'intérêt bancaire, pour couvrir la prime de risque","Égal au taux d'inflation","Inférieur au taux bancaire","Négatif"],"Session 7."],
+["cout","Quel indicateur ne tient PAS compte de la valeur temporelle de l'argent ?",["Le payback","La VAN","Le TRI","Aucun des trois"],"Tableau VAN vs TRI vs Payback."],
+["cout","Unité de mesure du TRI :",["Pourcentage","Euros","Mois ou années","Jours-homme"],"VAN en monnaie, TRI en %, payback en durée."],
+["cout","Avantage principal de la VAN selon le tableau comparatif :",["Indicateur le plus fiable pour mesurer la création de valeur réelle","Simple à calculer et indicateur de liquidité","Facile à comparer à un taux bancaire","Ne nécessite aucun taux"],"TRI : facile à comparer à un taux d'intérêt ; payback : simple, indicateur de liquidité et de risque."],
+["cout","Avantage principal du payback :",["Simple à calculer et bon indicateur de liquidité et de risque","Mesure la richesse créée","Prend en compte la valeur temps","Exprimé en pourcentage"],"Mais il ignore l'actualisation."],
+["cout","À quoi sert la VAN dans un projet, selon la session 7 ?",["Décider de lancer, poursuivre ou abandonner un projet lors de l'analyse de rentabilité","Construire le RACI","Classer les parties prenantes","Fixer les jalons"],"Elle est utilisée au démarrage et dans l'analyse de rentabilité."],
+["cout","Un acheteur compare deux machines aux performances identiques sur 5 ans. Quelle approche le cours propose-t-il ?",["Calculer la VAN des coûts de chaque solution (investissement + coûts actualisés) et retenir la plus faible","Choisir la machine la moins chère à l'achat","Comparer uniquement les payback","Choisir au hasard"],"Cas achats session 7 : coût global actualisé, le plus bas l'emporte."],
+// ---------- PARTIES PRENANTES & SMART
+["pp","Une partie prenante est :",["Toute personne ou organisation affectée, positivement ou négativement, par la mise en œuvre ou l'achèvement du projet","Uniquement un membre de l'équipe projet","Uniquement un actionnaire","Uniquement le client final"],"Elle a un intérêt et une influence sur la réussite du projet."],
+["pp","Quand un projet est-il considéré comme réussi du point de vue des parties prenantes ?",["Lorsqu'il répond à leurs attentes, voire les dépasse","Lorsque le Gantt est respecté","Lorsque toutes sont informées une fois","Lorsque le sponsor a signé la charte"],"Leurs besoins et attentes doivent être satisfaits."],
+["pp","Lequel est une partie prenante externe ?",["Un fournisseur","Un membre de l'équipe projet","Un responsable de service","Un cadre de l'entreprise"],"Externes : clients, utilisateurs, fournisseurs, investisseurs."],
+["pp","Lequel est une partie prenante interne ?",["Un cadre de l'entreprise","Un investisseur","Un client","Un utilisateur final"],"Internes : membres de l'équipe, responsables, cadres..."],
+["pp","Pourquoi identifier dès le départ des parties prenantes qui n'interviendront que plus tard ?",["Pour obtenir leur adhésion et établir la relation dès le début","Pour les exclure du projet","Pour réduire le budget","Parce que c'est obligatoire juridiquement"],"Elles se sentent impliquées dès le début."],
+["pp","Pourquoi prioriser les parties prenantes ?",["Pour répartir efficacement ses ressources et s'adresser aux bons décideurs au bon moment","Pour savoir qui exclure","Pour calculer la VAN","Pour fixer la contingence"],"Session 4."],
+["pp","En apprenant à connaître les principales parties prenantes, le chef de projet découvre :",["Leur style de communication, les enjeux politiques/culturels et leurs interactions","Leur salaire","Leur TRI personnel","Leur position sur le chemin critique"],"Étape « compréhension » de la gestion des PP."],
+["pp","Matrice pouvoir/intérêt : pouvoir fort et intérêt fort :",["Gérer étroitement (manage closely)","Tenir satisfait (keep satisfied)","Tenir informé (keep informed)","Surveiller (monitor)"],"Ce sont les acteurs clés."],
+["pp","Matrice pouvoir/intérêt : pouvoir fort et intérêt faible :",["Tenir satisfait (keep satisfied)","Gérer étroitement","Tenir informé","Surveiller"],"Ils peuvent peser sur le projet sans s'y intéresser : il faut éviter qu'ils deviennent opposants."],
+["pp","Matrice pouvoir/intérêt : pouvoir faible et intérêt fort :",["Tenir informé (keep informed)","Tenir satisfait","Gérer étroitement","Surveiller"],"Exemple : les étudiants diplômés pour la soirée de remise des diplômes."],
+["pp","Matrice pouvoir/intérêt : pouvoir faible et intérêt faible :",["Surveiller (monitor)","Tenir informé","Tenir satisfait","Gérer étroitement"],"Effort minimal, mais on garde un œil dessus."],
+["pp","Quelle question relève de l'axe « Intérêt » ?",["Ce projet est-il une priorité absolue pour eux ?","Quelle est leur influence sur l'équipe ?","Sont-ils indispensables à la réussite ?","Leur satisfaction est-elle importante ?"],"Intérêt : priorité, responsabilité directe, dépendance, opposition ou inquiétudes."],
+["pp","Quelle question relève de l'axe « Pouvoir » ?",["Quelle est leur influence sur le projet, les autres parties prenantes et l'équipe ?","S'opposent-ils au projet ?","En dépendent-ils pour d'autres tâches ?","Sont-ils vaguement liés au projet ?"],"Pouvoir : importance de leur satisfaction, caractère indispensable, influence."],
+["pp","La gestion des parties prenantes inclut :",["Définir rôles et besoins, communiquer, assurer la transparence sur l'avancement","Uniquement l'envoi du compte-rendu final","Le calcul de la criticité","La décomposition du WBS"],"Session 4."],
+["pp","SMART signifie (version du cours) :",["Specific, Measurable, Attainable, Realistic, Time defined","Simple, Mesurable, Ambitieux, Rapide, Testé","Strategic, Managed, Approved, Reported, Tracked","Specific, Motivating, Agreed, Relevant, Timely"],"Objectifs clairs et réalisables, pour éviter les désaccords entre parties prenantes."],
+["pp","À quoi servent les objectifs SMART selon le cours ?",["Définir des objectifs clairs et éviter les désaccords entre parties prenantes","Calculer le chemin critique","Répartir le budget","Classer les risques"],"Session 4."],
+["pp","Lequel de ces objectifs est SMART ?",["Réduire le taux de rebuts de production de 15 % à 8 % d'ici la fin du trimestre","Augmenter la satisfaction client","Être le leader du marché","Former l'équipe support au nouveau logiciel CRM"],"Il est spécifique, chiffré, réaliste et daté."],
+["pp","Pourquoi « Être le leader du marché » n'est-il pas SMART ?",["Il n'est ni mesurable précisément ni daté","Il est trop chiffré","Il est trop court","Il n'a pas de responsable RACI"],"Pas d'indicateur, pas d'échéance."],
+["pp","« Former l'équipe support au nouveau logiciel CRM » : que manque-t-il pour être SMART ?",["Une mesure et une échéance","Un verbe d'action","Un sujet","Rien, il est SMART"],"Combien de personnes, quel niveau, pour quand ?"],
+["pp","« Réduire le délai de livraison moyen de 5 à 2 jours d'ici 6 mois, avec un taux d'erreur < 1 % » est :",["SMART","Non SMART car pas mesurable","Non SMART car pas daté","Non SMART car pas spécifique"],"Exemple SMART du cours."],
+["pp","Dans l'objectif de la soirée de remise des diplômes, « le 4 décembre 2026, date non négociable » illustre le critère :",["T – Time defined (temporel)","S – Specific","M – Measurable","A – Attainable"],"Retour sur SMART, session 7."],
+["pp","Dans le même objectif, « 80 invités, budget max 4 000 € TTC, 80 % de satisfaits » illustre surtout :",["M – Measurable","T – Time defined","S – Specific","R – Realistic"],"Des indicateurs chiffrés permettent de vérifier l'atteinte de l'objectif."],
+// ---------- RACI & RISQUES
+["raci","La gouvernance projet est :",["Un ensemble de règles qui définit responsabilités, processus décisionnel et suivi de l'avancement","Le budget du projet","Le planning détaillé","La liste des livrables"],"Elle garantit que le projet reste sur la bonne voie."],
+["raci","Dans un RACI, « R – Responsible » désigne :",["L'exécutant, qui effectue le travail","Celui qui valide et rend compte du résultat","L'expert consulté avant une décision","La personne tenue informée"],"R = exécutant."],
+["raci","Dans un RACI, « A – Accountable » désigne :",["L'approbateur, responsable final qui valide le livrable et détient l'autorité","L'exécutant","L'expert consulté","La personne informée"],"Il rend compte du résultat."],
+["raci","Combien de « A » peut-il y avoir par tâche dans un RACI ?",["Un seul","Au moins deux","Autant que de R","Aucun"],"Règle du cours : un seul Accountable par tâche."],
+["raci","Dans un RACI, « C – Consulted » implique une communication :",["Bilatérale : on sollicite son avis avant une décision","Unilatérale : on l'informe seulement","Inexistante","Hiérarchique descendante uniquement"],"Le C donne son avis ; le I reçoit l'information."],
+["raci","Dans un RACI, « I – Informed » implique une communication :",["Unilatérale : tenu au courant sans participer activement","Bilatérale","Décisionnelle","Exécutive"],"Le I ne participe pas à la tâche."],
+["raci","Quel bénéfice n'est PAS attribué au RACI ?",["Calculer la durée minimale du projet","Éviter les doublons ou les tâches oubliées","Fluidifier la prise de décision","Prévenir les conflits en délimitant le périmètre d'action de chacun"],"La durée minimale vient du PERT."],
+["raci","Fête d'anniversaire : « Qui va chercher le gâteau ? » et « Qui paie le gâteau ? » illustrent la distinction entre :",["Responsible et Accountable","Consulted et Informed","Risque et problème","Lead et lag"],"Celui qui fait n'est pas forcément celui qui porte la responsabilité finale."],
+["raci","Soirée de diplômes : pour « Obtenir l'autorisation officielle de l'école », qui est logiquement A ?",["La direction de l'école","Le trésorier","Le responsable communication","Tous les membres"],"C'est elle qui détient l'autorité finale ; le chef de projet porte la demande (R)."],
+["raci","Quelle matrice RACI est incorrecte pour une tâche ?",["Deux personnes notées A sur la même tâche","Un A et deux R","Un A, un R, trois I","Un A qui est aussi R"],"Un seul A par tâche. Une même personne peut en revanche être A et R."],
+["raci","Différence entre un risque et un problème :",["Le risque est potentiel ; le problème s'est déjà produit avec un impact réel","Aucune différence","Le problème est potentiel ; le risque est avéré","Le risque est toujours positif"],"« Le fournisseur pourrait avoir du retard » = risque ; « le fournisseur a une semaine de retard » = problème."],
+["raci","« Le fournisseur de fruits a une semaine de retard » est :",["Un problème (incident)","Un risque","Une contrainte de périmètre","Une dépendance facultative"],"L'événement s'est produit."],
+["raci","Quelle source n'est PAS citée pour identifier les risques ?",["Le calcul du TRI","Discuter avec les parties prenantes","Une séance de réflexion avec l'équipe","Se renseigner sur l'environnement et le contexte"],"Penser aussi planification, budget, ressources, contraintes, puis consigner dans un registre des risques."],
+["raci","Où consigne-t-on les risques identifiés ?",["Dans un registre des risques","Dans le Gantt","Dans la charte uniquement","Dans le compte-rendu de clôture"],"Le registre est mis à jour régulièrement (reporting)."],
+["raci","Formule de la criticité d'un risque :",["Criticité = sévérité × fréquence","Criticité = sévérité + fréquence","Criticité = coût × durée","Criticité = fréquence / sévérité"],"Échelles de 1 à 5 chacune, donc criticité de 1 à 25."],
+["raci","Une criticité entre 13 et 25 est :",["Élevée : à traiter en priorité dans le plan de gestion des risques","Moyenne","Faible","Négligeable"],"Faible 1-6, moyen 7-12, élevé 13-25."],
+["raci","Une criticité entre 7 et 12 est :",["Moyenne : agir dès la planification sans en faire une priorité absolue","Faible","Élevée","Catastrophique"],"Classement session 5."],
+["raci","Une criticité entre 1 et 6 est :",["Faible : pas besoin de la prioriser","Moyenne","Élevée","À traiter en urgence"],"Classement session 5."],
+["raci","Sur l'échelle de sévérité, le niveau 4 correspond à :",["Majeur : conséquences importantes, dommages possibles à long terme","Modéré","Catastrophique","Mineur"],"1 non significatif, 2 mineur, 3 modéré, 4 majeur, 5 catastrophique."],
+["raci","Sur l'échelle de sévérité, « il faudra du temps pour atténuer les conséquences » correspond à :",["Modéré (3)","Mineur (2)","Majeur (4)","Non significatif (1)"],"Mineur = facile à gérer ; modéré = prend du temps."],
+["raci","Sur l'échelle de fréquence, « ce risque se produira presque certainement » vaut :",["5 – Très probable","4 – Probable","3 – Possible","1 – Très peu probable"],"5 très probable, 4 probable, 3 possible, 2 peu probable, 1 très peu probable."],
+["raci","Dans l'exemple de matrice du cours, « Burn out » est classé :",["Probable (4) et catastrophique (5)","Très probable (5) et mineur (2)","Peu probable (2) et catastrophique (5)","Possible (3) et mineur (2)"],"Criticité 20 : risque élevé."],
+["raci","Le risque le plus sévère est-il nécessairement celui à traiter en premier ?",["Non, on priorise selon la criticité (sévérité × fréquence)","Oui, toujours","Oui, si le budget le permet","Non, on traite toujours le plus fréquent en premier"],"Un risque catastrophique mais très improbable peut être moins critique qu'un risque majeur et probable."],
+["raci","Une action préventive vise à :",["Réduire la probabilité que le risque se produise","Limiter les dégâts après sa survenue","Transférer le risque au client","Ignorer le risque"],"Exemple : contrat avec clause de remplacement. L'action corrective intervient une fois le problème survenu (playlist de secours)."],
+["raci","« Prévoir une playlist et une enceinte de secours si le DJ ne vient pas » est une action :",["Corrective","Préventive","De transfert","D'acceptation passive"],"Elle limite l'impact une fois le problème survenu."],
+["raci","Un plan de gestion des risques efficace permet de :",["Identifier, analyser et atténuer les risques de façon proactive dès la planification","Supprimer tout risque","Remplacer le budget","Éviter de faire un Gantt"],"Approche proactive, session 5."],
+// ---------- PILOTAGE
+["pilot","Quels sont les 3 grands types de réunions de projet ?",["Lancement et planification, suivi et mise en œuvre, clôture","Brainstorming, brainwriting, rétrospective","Kick-off, steering, passation","Quotidienne, hebdomadaire, mensuelle"],"Session 6."],
+["pilot","La réunion de lancement (kick-off) sert à :",["Présenter le projet, obtenir l'accord des parties prenantes et définir les attentes","Transférer les livrables à une autre équipe","Résoudre un problème spécifique","Faire le bilan final"],"Elle a lieu une fois, avec toutes les parties prenantes."],
+["pilot","La réunion de passation sert à :",["Transférer connaissances et livrables à une autre équipe, un service ou un client","Lancer le projet","Évaluer les risques","Suivre les KPI"],"Elle fait partie des réunions de clôture."],
+["pilot","À quelle fréquence se tiennent les réunions de suivi ?",["Régulièrement : hebdomadaires ou bihebdomadaires","Une seule fois","Uniquement à la clôture","Une fois par an"],"Elles suivent l'avancement, les KPI et ajustent les plans."],
+["pilot","Dans le tableau de communication, la « Steering Committee Review » est :",["Mensuelle, pour approuver les décisions clés et revoir les finances","Hebdomadaire, avec l'équipe","Unique, en début de projet","En fin de projet, avec toutes les PP"],"Status update = hebdomadaire ; kickoff = une fois ; lessons learned = fin de projet."],
+["pilot","La session « Lessons learned » (rétrospective) :",["A lieu en fin de projet pour évaluer ce qui a fonctionné ou non","A lieu chaque semaine","Remplace la réunion de lancement","Sert à calculer la VAN"],"Objectif : améliorer les projets futurs."],
+["pilot","Quel rôle « fournit la direction stratégique, sécurise le financement et résout les problèmes de haut niveau » ?",["Le sponsor du projet","Le chef de projet","L'équipe projet","Les parties prenantes clés"],"Tableau « Organisation d'un projet »."],
+["pilot","Le comité de pilotage (steering committee) :",["Supervise l'avancement, approuve les changements majeurs et assure l'alignement avec la stratégie","Exécute les tâches","Fournit uniquement des retours utilisateurs","Rédige les comptes-rendus"],"Session 6."],
+["pilot","Le chef de projet, dans l'organisation projet :",["Dirige l'exécution, gère les ressources, rend compte de l'avancement et escalade les risques","Sécurise le financement","Approuve les changements majeurs","Exécute seul toutes les tâches"],"Tableau des rôles, session 6."],
+["pilot","Les décisions stratégiques sont approuvées par :",["Le comité de pilotage ou le commanditaire","Le chef de projet seul","L'équipe projet","Les fournisseurs"],"Opérationnelles : chef de projet et équipe ; tactiques : réunions de projet et PP ; stratégiques : comité de pilotage / sponsor."],
+["pilot","Les décisions opérationnelles sont prises par :",["Le chef de projet et son équipe","Le comité de pilotage","Le sponsor","Les actionnaires"],"Processus de décision, session 6."],
+["pilot","Quand le processus de décision doit-il être défini ?",["Dès le départ, et validé par toutes les parties prenantes","À la clôture","Uniquement en cas de crise","Après le premier jalon"],"Session 6."],
+["pilot","Le reporting projet comprend :",["Rapports d'avancement, KPI (délai, budget, périmètre) et registre des risques et problèmes","Uniquement le compte-rendu de clôture","Le diagramme Cheap/Fast/Good","La charte uniquement"],"Il garantit transparence et responsabilité."],
+["pilot","Un compte-rendu de réunion doit contenir :",["Participants (y compris absents), décisions prises, actions avec responsables et échéances, prochaine réunion","Uniquement la liste des présents","Le calcul du TRI","Le WBS complet"],"Contenu : infos générales, résumé, mesures à prendre, prochaines étapes, notes (risques, références)."],
+["pilot","Dans un compte-rendu, doit-on mentionner les absents ?",["Oui","Non, seulement les présents","Seulement s'ils sont sponsors","Seulement à la clôture"],"La slide précise « Participants (y compris les absents) »."],
+["pilot","Selon le cours, un projet est une réussite (côté budget) lorsque :",["Le budget dépensé est proche du budget prévu, sans le dépasser","Le budget dépensé est très inférieur au prévu","Le budget a été dépassé de moins de 20 %","Le budget n'a pas été suivi"],"Slide « Succès » de la session 6."],
+["pilot","Le Fyre Festival est étudié en cours comme :",["Un exemple d'échec de gestion de projet","Un exemple de programme réussi","Un exemple d'approche agile","Un exemple de portefeuille"],"Question posée : « Qu'auriez-vous fait autrement ? »"],
+["pilot","De quoi dépend le choix entre approche prédictive, agile ou hybride ?",["Du niveau d'incertitude des besoins, de la taille et criticité du projet, et de la culture de l'organisation","Uniquement du budget","Uniquement de la durée","Du nombre de parties prenantes externes"],"Session 6."],
+["pilot","L'approche prédictive :",["Planifie tout en amont puis exécute phase après phase ; le client voit le résultat à la fin","Avance par cycles courts avec livraisons fréquentes","Combine cadrage global et sprints","Ne fixe aucun budget"],"Exemple : construction d'une maison."],
+["pilot","Quel exemple illustre l'approche prédictive dans le cours ?",["La construction d'une maison","Le développement d'une application mobile","Une startup logicielle","Un hackathon"],"Besoins stables et bien définis : BTP, industrie."],
+["pilot","Durée typique d'un cycle en approche agile selon le cours :",["Une à quatre semaines","Un à deux jours","Six mois","Un an"],"Itérations courtes avec une version utilisable livrée à chaque fois."],
+["pilot","Quel principe n'appartient PAS à l'agilité selon le cours ?",["Tout planifier en détail dès le départ","Itérations courtes","Collaboration continue avec le client","Équipe autonome qui s'organise elle-même"],"En agile, on ne planifie en détail que le court terme."],
+["pilot","En approche agile, le changement de priorités en cours de route est :",["Normal, accepté","Interdit","Difficile et coûteux","Encadré par des jalons uniquement"],"Prédictif : difficile et coûteux ; agile : accepté ; hybride : encadré."],
+["pilot","L'approche hybride consiste à :",["Un cadrage prédictif global (budget, jalons, réglementaire) et une exécution agile au niveau opérationnel","Alterner un projet prédictif et un projet agile","Ne rien planifier","Livrer uniquement à la fin"],"Rassurant pour la direction, souple pour le terrain."],
+["pilot","En approche hybride, la livraison se fait :",["Par jalons","À la fin uniquement","De façon continue sans jalon","Jamais"],"Prédictif : à la fin ; agile : fréquente et progressive ; hybride : par jalons."],
+["pilot","Secteur type de l'approche agile selon le tableau :",["Logiciels","BTP","Industrie lourde","Grandes entreprises"],"BTP/industrie = prédictif ; grandes entreprises = hybride."],
+["pilot","Secteur type de l'approche hybride selon le tableau :",["Grandes entreprises","Logiciels","BTP","Start-ups uniquement"],"Tableau comparatif session 6."],
+["pilot","En approche prédictive, les besoins sont :",["Stables et bien définis","Évolutifs ou incertains","Partiellement figés","Inexistants"],"Agile : évolutifs ; hybride : partiellement figés."],
+["pilot","Le brainstorming est :",["Une technique de créativité collective pour produire un maximum d'idées","Une méthode de calcul de durée","Une matrice de risques","Une réunion de clôture"],"Session 3."],
+["pilot","Quelle règle n'appartient PAS au brainstorming ?",["Sélectionner les meilleures idées au fur et à mesure","Interdiction de critiquer","Viser la quantité","Combiner et améliorer les idées des autres"],"Aucune idée n'est jugée pendant la phase de production ; les idées audacieuses sont bienvenues."],
+["pilot","Le brainwriting se distingue du brainstorming car :",["Les idées sont produites par écrit, ce qui permet de s'exprimer sans être jugé","Il interdit les idées audacieuses","Il se fait toujours seul","Il sert à calculer le budget"],"En cours : feuilles par groupe, une moitié présente, l'autre circule de table en table."],
+["pilot","Côté organisation, quelle mission relève du chef de projet (session 8) ?",["Définir les outils et gérer la documentation","Sécuriser le financement","Approuver les changements majeurs","Fixer le taux d'actualisation"],"Organisation : organiser les activités, définir les outils, gérer la documentation, coordonner."],
+["pilot","Côté leadership, quelle mission relève du chef de projet ?",["Animer des réunions et gérer le changement et les conflits","Établir le budget","Définir le planning","Suivre le budget"],"Leadership : faciliter la décision, animer, gérer changement et conflits, communiquer avec les PP."],
+["pilot","Côté contrôle, quelle mission relève du chef de projet ?",["Suivre le triangle coût, périmètre, délai","Animer des réunions","Définir les objectifs","Gérer la documentation"],"Contrôle : suivre budget, planification et triangle."],
+["pilot","Quel outil est classé dans « Stakeholder & team management » parmi les outils clés ?",["La matrice pouvoir/intérêt","Le PERT","La VAN","La matrice de risque"],"Avec le plan de communication et le sponsor."],
+["pilot","Quel outil est classé dans « Cost management » parmi les outils clés ?",["Le seuil de rentabilité","Le RACI","Le plan de mitigation","Le Gantt"],"Cost management : budget, VAN, TRI, seuil de rentabilité."],
+["pilot","Quelle part de la note globale représente la présentation de groupe (charte projet) ?",["40 %","20 %","60 %","100 %"],"Note collective : 40 %. Présentation de 12 min + 5 min de Q&A, IA interdite."],
+// ---------- CALCULS
+["calc","Une tâche a O = 4 j, M = 6 j, P = 14 j. Durée estimée (PERT) ?",["7 jours","8 jours","6 jours","24 jours"],"(4 + 4×6 + 14) / 6 = 42 / 6 = 7 jours."],
+["calc","Une tâche a O = 2 j, M = 5 j, P = 14 j. Durée estimée ?",["6 jours","7 jours","5 jours","21 jours"],"(2 + 20 + 14) / 6 = 36 / 6 = 6 jours."],
+["calc","Coût d'un lot : O = 10 k€, M = 12 k€, P = 20 k€. Estimation 3 points pondérée ?",["13 k€","14 k€","12 k€","42 k€"],"(10 + 48 + 20) / 6 = 78 / 6 = 13 k€."],
+["calc","Un risque a une sévérité de 4 et une fréquence de 3. Criticité et niveau ?",["12, moyen","7, moyen","12, élevé","43, élevé"],"4 × 3 = 12, dans la tranche 7-12 : moyen."],
+["calc","Un risque a une sévérité de 5 et une fréquence de 3. Criticité et niveau ?",["15, élevé","8, moyen","15, moyen","53, élevé"],"5 × 3 = 15 : tranche 13-25, élevé."],
+["calc","Sévérité 5 (catastrophique), fréquence 1 (très peu probable), contre sévérité 3, fréquence 4. Lequel traiter en premier ?",["Le second (criticité 12 contre 5)","Le premier, car catastrophique","Les deux ont la même priorité","Aucun"],"5 × 1 = 5 (faible) ; 3 × 4 = 12 (moyen). Le plus sévère n'est pas forcément prioritaire."],
+["calc","Un événement de 300 participants a un budget de 40 000 €. Contingence recommandée par le cours ?",["2 000 à 4 000 €","400 à 800 €","8 000 à 12 000 €","20 000 €"],"5 à 10 % de 40 000 € = 2 000 à 4 000 €."],
+["calc","Investissement 100 000 €, flux 30 k, 40 k, 50 k, 30 k sur 4 ans, taux 10 %. VAN ?",["≈ 18 386 €","50 000 €","≈ 8 400 €","≈ −18 386 €"],"Somme des flux actualisés ≈ 118 386 € − 100 000 € = 18 386 € (exercice du cours)."],
+["calc","Même projet (100 k€ ; 30, 40, 50, 30 k€). TRI ?",["≈ 18 %","≈ 10 %","≈ 50 %","≈ 5 %"],"Le TRI (≈ 18 %) est supérieur au taux de 10 % : projet rentable, cohérent avec VAN > 0."],
+["calc","Machine à 10 000 € qui économise 4 000 €/an pendant 3 ans, taux 5 %. VAN ?",["≈ 893 €","2 000 €","≈ 10 893 €","≈ −893 €"],"Les 12 000 € d'économies valent ≈ 10 893 € aujourd'hui ; 10 893 − 10 000 ≈ 893 €."],
+["calc","Même machine (10 000 €, 4 000 €/an, 3 ans). TRI ?",["≈ 9,7 %","≈ 5 %","≈ 20 %","≈ 40 %"],"Taux qui annule la VAN : ≈ 9,7 % (exemple du cours). 9,7 % > 6 % exigé : projet intéressant."],
+["calc","Investissement 50 000 €, 20 000 €/an pendant 3 ans, taux 10 %. Le projet est-il rentable ?",["Non, VAN ≈ −263 €","Oui, VAN = +10 000 €","Oui, VAN ≈ +263 €","Impossible à dire"],"20 000 × (1/1,1 + 1/1,21 + 1/1,331) ≈ 49 737 € < 50 000 €. Les flux bruts (60 k€) trompent : il faut actualiser."],
+["calc","Même projet (50 k€ ; 20 k€/an sur 3 ans). Son TRI vaut ≈ 9,7 %. Avec un taux d'actualisation de 10 % :",["TRI < taux : non rentable, cohérent avec VAN < 0","TRI > taux : rentable","TRI = taux : à l'équilibre","Le TRI ne se compare pas au taux"],"TRI et VAN donnent la même conclusion pour un projet classique."],
+["calc","Investissement 100 000 €, flux annuels 30 k, 40 k, 50 k. Payback (non actualisé) ?",["2,6 ans (environ 2 ans et 7 mois)","3 ans","2 ans","3,3 ans"],"Après 2 ans : 70 k€ récupérés. Il manque 30 k€ sur les 50 k€ de l'année 3 : 30/50 = 0,6 an."],
+["calc","Investissement 12 000 €, économies de 4 000 €/an. Payback ?",["3 ans","4 ans","2 ans","12 ans"],"12 000 / 4 000 = 3 ans."],
+["calc","Avec un taux de 10 %, combien vaut aujourd'hui 11 000 € reçus dans 1 an ?",["10 000 €","11 000 €","9 900 €","12 100 €"],"11 000 / 1,10 = 10 000 €."],
+["calc","Taux d'intérêt bancaire 4 %, prime de risque 6 %. Taux d'actualisation selon le cours ?",["10 %","24 %","2 %","6 %"],"Taux d'actualisation = taux bancaire + prime de risque."],
+["calc","Deux projets : A a une VAN de 25 k€ et un TRI de 14 % ; B a une VAN de 18 k€ et un TRI de 16 %. Selon la règle par défaut du cours ?",["On retient A, VAN la plus élevée","On retient B, TRI le plus élevé","On rejette les deux","On retient celui au payback le plus long"],"La VAN est présentée comme l'indicateur le plus fiable de la création de valeur ; par défaut on choisit la VAN la plus élevée."],
+["calc","Réseau : A (3 j) au départ ; B (2 j) et C (5 j) après A ; D (4 j) après B et C. Durée du projet ?",["12 jours","9 jours","14 jours","10 jours"],"Chemin critique A-C-D : 3 + 5 + 4 = 12 jours."],
+["calc","Même réseau (A 3, B 2, C 5, D 4). Marge totale de B ?",["3 jours","0 jour","2 jours","5 jours"],"B commence au plus tôt à 3, doit finir au plus tard à 8 : 8 − 3 − 2 = 3 jours."],
+["calc","Même réseau (A 3, B 2, C 5, D 4). Marge libre de B ?",["3 jours","0 jour","1 jour","2 jours"],"D commence au plus tôt à 8 ; B finit au plus tôt à 5 : 8 − 5 = 3 jours."],
+["calc","Même réseau (A 3, B 2, C 5, D 4). Date de début au plus tard de C ?",["3","5","8","0"],"C doit finir au plus tard à 8 (début au plus tard de D) : 8 − 5 = 3. C est critique (marge 0)."],
+["calc","Deux tâches de durées 4 j et 6 j convergent vers une étape ; elles démarrent toutes deux à J2. Date au plus tôt de l'étape ?",["J8","J6","J12","J5"],"On retient le maximum : 2 + 6 = 8."],
+// ---------- AFFIRMATION EXACTE
+["vrai","Quelle affirmation est exacte ?",["Le chemin critique passe par les tâches dont la marge totale est nulle","Le chemin critique est le chemin le plus court du réseau","Une tâche critique a une marge libre positive","Un projet peut n'avoir aucun chemin critique"],"Le CC est le plus long et il existe toujours."],
+["vrai","Quelle affirmation est exacte ?",["Le payback ne tient pas compte de la valeur temporelle de l'argent","La VAN s'exprime en pourcentage","Le TRI s'exprime en euros","Le payback s'exprime en pourcentage"],"VAN : €, TRI : %, payback : durée."],
+["vrai","Quelle affirmation est exacte ?",["Dans un RACI, il ne doit y avoir qu'un seul A par tâche","Dans un RACI, il ne doit y avoir qu'un seul I par tâche","Le C est informé sans être consulté","Le R valide le livrable final"],"Un seul Accountable par tâche."],
+["vrai","Quelle affirmation est exacte ?",["La charte projet est écrite avant de commencer et validée par toutes les parties","La charte est rédigée à la clôture","La charte remplace le compte-rendu","La charte ne contient pas de budget"],"Contrat de clarté entre chef de projet et commanditaire."],
+["vrai","Quelle affirmation est exacte ?",["Un programme est piloté par un directeur de programme et vise des objectifs stratégiques","Un programme est piloté par un chef de projet et vise un livrable unique","Un portefeuille est un sous-ensemble d'un projet","Un projet dure jusqu'à l'atteinte des objectifs stratégiques"],"Hiérarchie portefeuille > programme > projet."],
+["vrai","Quelle affirmation est exacte ?",["La contingence représente généralement 5 à 10 % du coût total","La contingence est allouée à un sujet précis","La contingence est le bénéfice du projet","La contingence est interdite en gestion de projet"],"Elle couvre les imprévus ; la provision vise un sujet précis."],
+["vrai","Quelle affirmation est exacte ?",["Le Gantt ne met pas automatiquement en évidence les conflits de ressources","Le Gantt identifie automatiquement le chemin critique","Le Gantt représente les tâches par des cercles","Le Gantt a été créé par la US Navy"],"Inconvénient du Gantt, session 2."],
+["vrai","Quelle affirmation est exacte ?",["En MPM, les tâches sont dans des rectangles ; en PERT, les étapes sont des cercles et les tâches des flèches","En PERT, les tâches sont dans des rectangles","Le MPM est une méthode américaine","Le PERT est une méthode française de Bernard Roy"],"Session 8."],
+["vrai","Quelle affirmation est exacte ?",["Un risque est potentiel ; un problème est un événement déjà survenu","Un risque et un problème sont synonymes","Un problème est toujours de criticité faible","Un risque n'a jamais d'impact sur le budget"],"Distinction de la session 5."],
+["vrai","Quelle affirmation est exacte ?",["L'estimation top down est rapide mais peu précise","L'estimation bottom up est rapide mais peu précise","L'estimation top down s'appuie sur tout le détail du WBS","Les deux méthodes donnent toujours le même résultat"],"Bottom up : précise mais longue et coûteuse."],
+["vrai","Quelle affirmation est exacte ?",["Si le TRI est supérieur au taux d'actualisation, la VAN est positive","Si le TRI est supérieur au taux d'actualisation, la VAN est négative","Le TRI ne dépend pas des flux du projet","La VAN est toujours égale au TRI"],"Le TRI est le taux qui annule la VAN : au-dessous de ce taux, la VAN est positive."],
+["vrai","Quelle affirmation est exacte ?",["En agile, on ne planifie en détail que le court terme","En agile, le client voit le résultat uniquement à la fin","L'agile convient surtout au BTP","En agile, le changement est difficile et coûteux"],"Ces caractéristiques sont celles du prédictif."],
+["vrai","Quelle affirmation est exacte ?",["Le lead time permet de chevaucher deux tâches pour raccourcir le projet","Le lead time ajoute un temps d'attente entre deux tâches","Le lag time raccourcit toujours le projet","Lead time et lag time sont synonymes"],"Lead = avance/chevauchement ; lag = attente."],
+["vrai","Quelle affirmation est exacte ?",["Une partie prenante peut être affectée positivement ou négativement par le projet","Une partie prenante est toujours interne","Seuls les clients sont des parties prenantes","Une partie prenante n'a aucune influence sur la réussite"],"Définition session 4."],
+["vrai","Quelle affirmation est exacte ?",["La relation Fin-Début est la plus courante dans les projets","La relation Début-Fin est la plus courante","Les relations de préséance n'existent pas en PERT","Une dépendance facultative est imposée par la nature du travail"],"Session 2."],
+["vrai","Quelle affirmation est exacte ?",["La marge libre est toujours inférieure ou égale à la marge totale","La marge libre est toujours supérieure à la marge totale","La marge totale d'une tâche critique est positive","La marge libre se calcule avec la date au plus tard de l'étape suivante"],"La marge libre utilise la date au plus tôt de l'étape suivante."],
+["vrai","Quelle affirmation est exacte ?",["Les décisions stratégiques sont approuvées par le comité de pilotage ou le commanditaire","Les décisions stratégiques sont prises par l'équipe projet seule","Les décisions opérationnelles remontent toutes au sponsor","Le processus de décision se définit à la clôture"],"Session 6."],
+["vrai","Quelle affirmation est exacte ?",["La courbe cumulative des coûts a une forme en S","La courbe cumulative des coûts décroît dans le temps","Les coûts sont toujours répartis uniformément","La courbe cumulative remplace le budget"],"S-curve, session 7."]
+];
+
+const LS="qcm-mp-v1";
+let store={};try{store=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const catName=c=>(CATS.find(x=>x[0]==c)||[0,c])[1];
+Q.forEach((q,i)=>q.id=i);
+$("nTot").textContent=Q.length;
+
+let sel="all";
+function renderHome(){
+  $("chips").innerHTML=[["all","Tout ("+Q.length+")"]].concat(CATS.map(c=>[c[0],c[1].replace(/ \(.*\)/,"")+" ("+Q.filter(q=>q[0]==c[0]).length+")"])).map(c=>`<button class="chip${c[0]==sel?" on":""}" data-c="${c[0]}">${esc(c[1])}</button>`).join("");
+  const rows=CATS.map(c=>[c[1],Q.filter(q=>q[0]==c[0])]).concat([["Total",Q]]);
+  $("prog").innerHTML=rows.map(([n,qs])=>{const m=qs.filter(q=>store[q.id]===1).length,u=qs.filter(q=>store[q.id]===undefined).length;return `<div class="prow"><span>${esc(n)}</span><div class="bar"><i style="width:${qs.length?m/qs.length*100:0}%"></i></div><span class="mut">${m}/${qs.length} maîtrisées · ${u} jamais vues</span></div>`}).join("");
+}
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;sel=b.dataset.c;renderHome()});
+$("reset").addEventListener("click",()=>{if($("reset").dataset.c){store={};save();$("reset").textContent="Remettre à zéro";delete $("reset").dataset.c;renderHome()}else{$("reset").textContent="Confirmer la remise à zéro";$("reset").dataset.c=1}});
+
+let S=null,tick=null;
+function show(v){["home","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!=v));window.scrollTo(0,0)}
+function mk(q){return{q,opts:shuffle(q[2].map((t,i)=>({t,ok:i==0}))),ans:null,flag:false}}
+
+$("goTrain").addEventListener("click",()=>{
+  let qs=sel=="all"?Q:Q.filter(q=>q[0]==sel);
+  if($("weak").checked)qs=qs.filter(q=>store[q.id]!==1);
+  if(!qs.length){$("goTrain").textContent="Tout est maîtrisé ici";setTimeout(()=>$("goTrain").textContent="Commencer",1800);return}
+  if($("shuf").checked)qs=shuffle(qs);
+  S={mode:"train",items:qs.map(mk),i:0,good:0};$("timer").classList.add("hidden");$("gridCard").classList.add("hidden");show("quiz");renderQ();
+});
+$("goExam").addEventListener("click",()=>{
+  S={mode:"exam",items:shuffle(Q).slice(0,20).map(mk),i:0,end:Date.now()+30*60000};
+  $("timer").classList.remove("hidden");$("gridCard").classList.remove("hidden");show("quiz");renderQ();
+  clearInterval(tick);tick=setInterval(()=>{const r=Math.max(0,S.end-Date.now()),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);$("timer").textContent=m+":"+String(s).padStart(2,"0");$("timer").classList.toggle("low",r<120000);if(!r)finishExam()},500);
+});
+$("quit").addEventListener("click",()=>{clearInterval(tick);S=null;renderHome();show("home")});
+
+function renderQ(){
+  const it=S.items[S.i],q=it.q,ex=S.mode=="exam";
+  $("qMeta").textContent=`Question ${S.i+1} / ${S.items.length}`+(ex?"":` · ${S.good} juste${S.good>1?"s":""}`);
+  $("qCat").textContent=catName(q[0]);$("qText").textContent=q[1];
+  const done=!ex&&it.ans!==null;
+  $("opts").innerHTML=it.opts.map((o,k)=>{let c="opt";if(ex&&it.ans===k)c+=" sel";if(done){if(o.ok)c+=" good";else if(it.ans===k)c+=" bad"}return `<button class="${c}" data-k="${k}"${done?" disabled":""}>${esc(o.t)}</button>`}).join("");
+  $("expl").innerHTML=done?`<div class="exp"><b class="${it.opts[it.ans].ok?"ok":"ko"}">${it.opts[it.ans].ok?"Juste.":"Faux."}</b> ${esc(q[3])}</div>`:"";
+  if(ex){
+    $("qNav").innerHTML=`<button class="btn ghost" id="pv"${S.i?"":" disabled"}>Précédente</button><button class="btn ghost" id="fl">${it.flag?"Retirer la marque":"Marquer"}</button>`+(S.i<S.items.length-1?`<button class="btn" id="nx">Suivante</button>`:`<button class="btn" id="fin">Terminer l'examen</button>`);
+    $("grid").innerHTML=S.items.map((x,k)=>`<button data-g="${k}" class="${x.ans!==null?"ans ":""}${x.flag?"flag ":""}${k==S.i?"cur":""}">${k+1}</button>`).join("");
+  }else{
+    $("qNav").innerHTML=done?(S.i<S.items.length-1?`<span></span><button class="btn" id="nx">Question suivante</button>`:`<span></span><button class="btn" id="fin">Voir le bilan</button>`):"";
+  }
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b||b.disabled)return;const it=S.items[S.i];it.ans=+b.dataset.k;
+  if(S.mode=="train"){const ok=it.opts[it.ans].ok;store[it.q.id]=ok?1:0;save();if(ok)S.good++}
+  renderQ();if(S.mode=="train")$("expl").scrollIntoView({block:"nearest"});
+});
+$("qNav").addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id=="nx"){S.i++;renderQ()}else if(id=="pv"){S.i--;renderQ()}
+  else if(id=="fl"){S.items[S.i].flag=!S.items[S.i].flag;renderQ()}
+  else if(id=="fin"){S.mode=="exam"?finishExam():finishTrain()}
+});
+$("grid").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;S.i=+b.dataset.g;renderQ()});
+
+function review(items){return items.map((it,k)=>{const r=it.opts.find(o=>o.ok).t,a=it.ans===null?null:it.opts[it.ans],ok=a&&a.ok;return `<div class="rev"><div class="tag">${k+1}. ${esc(catName(it.q[0]))}</div><div class="q">${esc(it.q[1])}</div>${a?`<div class="a ${ok?"ok":"ko"}">Ta réponse : ${esc(a.t)}</div>`:`<div class="a ko">Pas de réponse</div>`}${ok?"":`<div class="a ok">Bonne réponse : ${esc(r)}</div>`}<div class="exp">${esc(it.q[3])}</div></div>`}).join("")}
+function finishExam(){
+  clearInterval(tick);const it=S.items;it.forEach(x=>{if(x.ans!==null)store[x.q.id]=x.opts[x.ans].ok?1:0});save();
+  const g=it.filter(x=>x.ans!==null&&x.opts[x.ans].ok).length,used=Math.round((30*60000-Math.max(0,S.end-Date.now()))/60000);
+  $("result").innerHTML=`<button class="btn ghost" id="back">← Accueil</button><div class="card"><div class="tag">Examen blanc · ${used} min utilisées</div><div class="score">${g} / 20</div><p class="mut" style="margin-top:8px">1 point par bonne réponse, aucun point négatif.</p><div class="grid">${it.map((x,k)=>`<button class="${x.ans!==null&&x.opts[x.ans].ok?"g":"b"}" data-r="${k}">${k+1}</button>`).join("")}</div><button class="btn" id="again">Nouvel examen blanc</button></div><div class="card"><h2>Correction</h2>${review(it)}</div>`;
+  show("result");
+}
+function finishTrain(){
+  const it=S.items,g=S.good,bad=it.filter(x=>x.ans!==null&&!x.opts[x.ans].ok);
+  $("result").innerHTML=`<button class="btn ghost" id="back">← Accueil</button><div class="card"><div class="tag">Entraînement terminé</div><div class="score">${g} / ${it.length}</div><p class="mut" style="margin-top:8px">${bad.length?bad.length+" erreur"+(bad.length>1?"s":"")+" à revoir ci-dessous.":"Aucune erreur."}</p></div>${bad.length?`<div class="card"><h2>Tes erreurs</h2>${review(bad)}</div>`:""}`;
+  show("result");
+}
+$("result").addEventListener("click",e=>{
+  if(e.target.id=="back"){renderHome();show("home")}
+  else if(e.target.id=="again")$("goExam").click();
+  else{const b=e.target.closest("[data-r]");if(b){const r=$("result").querySelectorAll(".rev")[+b.dataset.r];if(r)r.scrollIntoView({behavior:"smooth"})}}
+});
+document.addEventListener("keydown",e=>{
+  if(!S||$("quiz").classList.contains("hidden"))return;
+  if(["1","2","3","4"].includes(e.key)){const b=$("opts").querySelectorAll(".opt")[+e.key-1];if(b&&!b.disabled)b.click()}
+  else if(e.key=="Enter"||e.key=="ArrowRight"){const n=$("nx");if(n){e.preventDefault();n.click()}}
+  else if(e.key=="ArrowLeft"){const p=$("pv");if(p&&!p.disabled)p.click()}
+});
+renderHome();
+}
+</script>
+</main>
+</body>
+</html>
