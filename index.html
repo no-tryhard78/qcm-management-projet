@@ -32,6 +32,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12
 .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .rules{font-size:13px;color:var(--mut);margin-top:16px}
 @media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .bar{grid-column:1/-1;order:3}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:2px 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -69,8 +70,14 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12
 
   <div class="card">
     <h2>Examen blanc</h2>
-    <p class="mut">Format de l'examen blanc de la session 8 : 20 questions tirées au hasard, 30 minutes, correction à la fin. Tu peux marquer une question et y revenir.</p>
+    <p class="mut">Format de l'examen blanc de la session 8 : 20 questions, 30 minutes, correction à la fin. Tirage équilibré : 3 fondamentaux, 4 planification, 3 coûts, 2 parties prenantes, 2 RACI/risques, 2 pilotage, 3 calculs, 1 affirmation. Tu peux marquer une question et y revenir.</p>
     <button class="btn" id="goExam">Lancer l'examen blanc</button>
+  </div>
+
+  <div class="card">
+    <h2>Fiche formules</h2>
+    <p class="mut">Toutes les formules, échelles et définitions à connaître sur une page.</p>
+    <button class="btn ghost" id="goFiche">Ouvrir la fiche</button>
   </div>
 
   <div class="card">
@@ -108,6 +115,64 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12
 </div>
 
 <div id="result" class="hidden"></div>
+
+<div id="fiche" class="hidden">
+<style>
+.fs h3{font-size:16px;margin:0 0 8px}.fs .card{margin-top:12px}
+.fs table{width:100%;border-collapse:collapse;font-size:15px}.fs td,.fs th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.fs th{font-weight:600;color:var(--mut);font-size:13px}.fs code{font:600 15px/1.4 Inter,sans-serif;background:var(--chip);padding:2px 6px;border-radius:6px}
+.fs ul{margin:0;padding-left:20px}.fs li{margin:3px 0}
+</style>
+<button class="btn ghost" id="ficheBack" style="min-height:38px;padding:4px 14px">← Accueil</button>
+<div class="fs">
+<h1 style="margin-top:16px">Fiche formules</h1>
+<div class="card"><h3>Planification (PERT / MPM)</h3><table class="stack"><thead><tr><th>Notion</th><th>Formule ou règle</th></tr></thead><tbody>
+<tr><td>Durée estimée</td><td><code>(O + 4M + P) / 6</code></td></tr>
+<tr><td>Date au plus tôt</td><td>Date de l'étape précédente + durée ; si plusieurs tâches convergent : le <b>maximum</b></td></tr>
+<tr><td>Date au plus tard</td><td>En remontant depuis la fin : date au plus tard suivante − durée ; si plusieurs tâches partent : la plus contraignante (la plus petite)</td></tr>
+<tr><td>Marge libre</td><td><code>plus tôt étape suivante − durée − plus tôt étape précédente</code><br>MPM : début au plus tôt du successeur − fin au plus tôt (minimum si plusieurs successeurs)</td></tr>
+<tr><td>Marge totale</td><td><code>plus tard étape suivante − durée − plus tôt étape précédente</code><br>MPM : début au plus tard − début au plus tôt</td></tr>
+<tr><td>Chemin critique</td><td>Chemin le plus long, tâches à marge totale nulle ; au moins un</td></tr>
+<tr><td>Pavé MPM</td><td>a durée · b début + tôt · c fin + tôt · e début + tard · d fin + tard · f marge totale · g marge libre</td></tr>
+<tr><td>Préséance</td><td>FS finir → commencer (la plus courante) · SS commencer → commencer · FF finir → finir · SF commencer → finir</td></tr>
+<tr><td>Lead / lag</td><td>Lead = chevauchement (raccourcit) · Lag = attente ajoutée</td></tr>
+<tr><td>Dépendances</td><td>Obligatoire (logique) · Facultative (habitude) · Externe (hors contrôle)</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Coûts et rentabilité</h3><table class="stack"><thead><tr><th>Indicateur</th><th>Formule</th><th>Décision</th></tr></thead><tbody>
+<tr><td>VAN</td><td><code>Σ CF / (1 + i)^t − investissement</code></td><td>&gt; 0 crée de la valeur · = 0 couvre le rendement exigé · &lt; 0 détruit · choisir la plus élevée</td></tr>
+<tr><td>TRI</td><td>Taux i tel que VAN = 0 (Excel : TRI)</td><td>TRI &gt; taux d'actualisation : rentable · choisir le plus élevé</td></tr>
+<tr><td>Payback</td><td>Durée pour que les flux cumulés = investissement</td><td>Le plus court ; n'actualise pas</td></tr>
+<tr><td>Taux d'actualisation</td><td><code>taux bancaire + prime de risque</code></td><td>Souvent 10 à 15 %, fixé par la direction financière</td></tr>
+<tr><td>Actualiser un flux</td><td><code>CF / (1 + i)^t</code></td><td>Ex. 11 000 € dans 1 an à 10 % = 10 000 €</td></tr>
+<tr><td>Estimation 3 points (coûts, S3)</td><td><code>(O + M + P) / 3</code></td><td>Moyenne simple selon la slide ; ne pas confondre avec le PERT pondéré</td></tr>
+<tr><td>Contingence</td><td><code>5 à 10 % du coût total</code></td><td>Imprévus (≠ provision : sujet précis)</td></tr>
+<tr><td>Comparer 2 fournisseurs</td><td>Invest. + Σ coûts annuels actualisés</td><td>Retenir la VAN des coûts la plus faible</td></tr>
+</tbody></table>
+<p class="mut" style="margin:10px 0 0">Unités : VAN en €, TRI en %, payback en durée. Estimation : analogie (projets passés), paramétrique (caractéristiques chiffrées), 3 points. Top down : rapide, peu précis. Bottom up : WBS, précis, long. Courbe des coûts cumulés en S.</p></div>
+<div class="card"><h3>Risques</h3><table class="stack"><thead><tr><th>Élément</th><th>Valeur</th></tr></thead><tbody>
+<tr><td>Criticité</td><td><code>sévérité × fréquence</code> (1 à 25)</td></tr>
+<tr><td>Tranches</td><td>Faible 1-6 · Moyen 7-12 · Élevé 13-25 (priorité)</td></tr>
+<tr><td>Sévérité</td><td>1 non significatif · 2 mineur · 3 modéré · 4 majeur · 5 catastrophique</td></tr>
+<tr><td>Fréquence</td><td>1 très peu probable · 2 peu probable · 3 possible · 4 probable · 5 très probable</td></tr>
+<tr><td>Actions</td><td>Préventive : avant (baisse la probabilité) · Corrective : après (limite l'impact)</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Rôles et parties prenantes</h3><ul>
+<li><b>RACI</b> : R exécute · A valide, rend compte, <b>un seul</b> par tâche · C consulté (bilatéral) · I informé (unilatéral)</li>
+<li><b>Pouvoir/intérêt</b> : fort/fort gérer étroitement · fort/faible tenir satisfait · faible/fort tenir informé · faible/faible surveiller</li>
+<li><b>SMART</b> : Specific, Measurable, Attainable, Realistic, Time defined</li>
+<li><b>Décisions</b> : opérationnelles (chef de projet + équipe) · tactiques (réunions, PP) · stratégiques (comité de pilotage / sponsor)</li>
+<li><b>Rôles</b> : sponsor (direction, financement) · comité de pilotage (supervise, approuve les changements majeurs) · chef de projet (exécution, ressources, reporting, escalade)</li>
+</ul></div>
+<div class="card"><h3>Cadre et approches</h3><ul>
+<li><b>Portefeuille &gt; programme &gt; projet</b>. Programme : directeur de programme, objectifs stratégiques, long terme</li>
+<li><b>Triangle de fer</b> : coût, délai, périmètre ; qualité au centre ; on arbitre</li>
+<li><b>Cycle de vie</b> : planification (conception, définition, initiation) &gt; réalisation &gt; évaluation</li>
+<li><b>Charte</b> : titre, équipe, description, objectifs SMART, livrables, périmètre, jalons, budget, risques</li>
+<li><b>Réunions</b> : lancement (kick-off, besoins, risques, planification) · suivi (hebdo, PP, résolution de problèmes) · clôture (clôture, passation, rétrospective)</li>
+<li><b>Approches</b> : prédictif (tout planifié, livraison à la fin, BTP) · agile (cycles 1-4 semaines, logiciels) · hybride (cadre prédictif, exécution agile, par jalons)</li>
+</ul></div>
+</div></div>
+
 
 <script>
 {
@@ -168,7 +233,7 @@ const Q=[
 ["plan","« Récupérer le gâteau à la pâtisserie » :",["Externe","Facultative","Obligatoire","Lag"],"Dépend d'un élément hors de contrôle du projet."],
 ["plan","Quelle question permet de repérer une dépendance facultative ?",["Pourrait-on faire autrement, mais on choisit cet ordre par habitude ?","Peut-on logiquement faire la tâche 1 avant la tâche 2 ?","Cela dépend-il d'un acteur extérieur au projet ?","La tâche est-elle sur le chemin critique ?"],"Logique = obligatoire ; habitude = facultative ; extérieur = externe."],
 ["plan","Quelle relation de préséance est la plus utilisée ?",["Fin-Début","Début-Début","Fin-Fin","Début-Fin"],"L'activité précédente se termine avant que la suivante commence."],
-["plan","« A FS+5 B » signifie :",["B commence 5 jours après la fin de A","B finit 5 jours après la fin de A","B commence 5 jours après le début de A","A finit 5 jours avant le début de B, au plus tard"],"Finish-to-Start avec 5 jours de lag."],
+["plan","« A FS+5 B » signifie :",["B commence 5 jours après la fin de A","B finit 5 jours après la fin de A","B commence 5 jours après le début de A","B commence 5 jours avant la fin de A (chevauchement)"],"Finish-to-Start avec 5 jours de lag."],
 ["plan","« C doit commencer avant que D puisse commencer » :",["SS","FS","FF","SF"],"Start-to-Start."],
 ["plan","« E doit finir avant que F puisse finir » :",["FF","FS","SS","SF"],"Finish-to-Finish."],
 ["plan","« G doit commencer avant que H puisse finir » :",["SF","SS","FF","FS"],"Start-to-Finish, la plus rare."],
@@ -246,7 +311,7 @@ const Q=[
 ["pp","Comprendre ses principales PP permet de découvrir :",["Leur style de communication, leurs enjeux, leurs interactions", "Leur budget personnel, leur hiérarchie et leur ancienneté", "Leur rôle dans le RACI, leur marge et leur jalon de sortie", "Leur taux d'actualisation, leur TRI et leur seuil de rentabilité"],"Par exemple via une brève réunion en présentiel."],
 ["pp","Matrice pouvoir/intérêt : pouvoir fort, intérêt fort.",["Gérer étroitement","Tenir satisfait","Tenir informé","Surveiller"],"Manage closely : les acteurs clés."],
 ["pp","Matrice pouvoir/intérêt : pouvoir fort, intérêt faible.",["Tenir satisfait","Gérer étroitement","Tenir informé","Surveiller"],"Keep satisfied."],
-["pp","Matrice pouvoir/intérêt : pouvoir faible, intérêt fort.",["Tenir informé","Tenir satisfait","Gérer étroitement","Surveiller"],"Keep informed. Exemple : les étudiants diplômés pour la soirée."],
+["pp","Matrice pouvoir/intérêt : pouvoir faible, intérêt fort.",["Tenir informé","Tenir satisfait","Gérer étroitement","Surveiller"],"Keep informed."],
 ["pp","Matrice pouvoir/intérêt : pouvoir faible, intérêt faible.",["Surveiller","Tenir informé","Tenir satisfait","Gérer étroitement"],"Monitor."],
 ["pp","« S'opposent-ils au projet ou ont-ils des inquiétudes ? » relève de l'axe :",["Intérêt","Pouvoir","Criticité","Influence"],"Intérêt : priorité, responsabilité directe, dépendance, opposition."],
 ["pp","« Quelle est leur influence sur l'équipe et les autres PP ? » relève de l'axe :",["Pouvoir","Intérêt","Fréquence","Sévérité"],"Pouvoir : importance de leur satisfaction, caractère indispensable, influence."],
@@ -256,7 +321,7 @@ const Q=[
 ["pp","Lequel est SMART ?",["Réduire le taux de rebuts de 15 % à 8 % d'ici la fin du trimestre","Augmenter fortement la satisfaction de nos clients cette année","Devenir le leader de notre marché dans les prochaines années","Former rapidement l'équipe support au nouveau logiciel CRM"],"Chiffré, réaliste, daté."],
 ["pp","« Recruter 3 commerciaux avant le 30 juin, budget masse salariale 120 k€/an » :",["SMART","Pas mesurable","Pas daté","Pas spécifique"],"Exemple du cours."],
 ["pp","« Être le leader du marché » : qu'est-ce qui manque ?",["Indicateur et échéance", "Un verbe d'action clair", "Un budget validé en amont", "Un responsable désigné A"],"Ni mesurable, ni daté."],
-["pp","Soirée de diplômes : « le 4/12/2026, date non négociable » illustre le critère :",["T","S","M","A"],"Time defined."],
+["pp","Soirée de diplômes : « une date butoir fixe et non négociable » illustre le critère :",["T","S","M","A"],"Time defined."],
 ["pp","Soirée de diplômes : « 80 invités, 4 000 € TTC max, 80 % de satisfaits » illustre le critère :",["M","T","S","R"],"Measurable."],
 // ================= RACI & RISQUES (S5)
 ["raci","La gouvernance projet :",["Règles fixant responsabilités, décisions et suivi", "Ensemble des outils de planification de l'équipe", "Budget global validé par le comité de pilotage", "Liste des livrables validés par le sponsor du projet"],"Elle garde le projet sur la bonne voie."],
@@ -265,8 +330,8 @@ const Q=[
 ["raci","Combien de A par tâche ?",["Un seul","Au moins deux","Autant que de R","Zéro ou un"],"Règle du cours."],
 ["raci","Une même personne peut-elle être A et R sur une tâche ?",["Oui","Non, jamais","Oui, mais seulement le sponsor","Non, sauf en agile"],"Elle exécute et valide. Exemple : le chef de projet qui réserve la salle et en porte la responsabilité."],
 ["raci","Le RACI ne sert PAS à :",["Calculer la durée minimale du projet","Éviter doublons et tâches oubliées","Fluidifier la prise de décision","Prévenir les conflits de périmètre"],"La durée minimale vient du PERT."],
-["raci","« Qui va chercher le gâteau ? » et « Qui paie le gâteau ? » illustrent :",["La différence entre R et A","La différence entre C et I","Une dépendance externe","Un lag time"],"Faire et porter la responsabilité finale sont deux rôles distincts."],
-["raci","Soirée de diplômes, « Obtenir l'autorisation officielle de l'école » : qui est A ?",["La direction de l'école","Le chef de projet","Le trésorier","Le responsable communication"],"Le chef de projet porte la demande (R) ; la direction détient l'autorité finale."],
+["raci","Fête d'anniversaire : « Qui va chercher le gâteau ? Qui paie le gâteau ? » illustre à quoi sert le RACI :",["Clarifier qui fait quoi pour éviter doublons et oublis","Calculer la durée totale de préparation de la fête","Fixer le budget alloué au gâteau et au traiteur","Identifier les dépendances externes du projet"],"Exemple de la slide « Pourquoi un RACI ? » : éviter les doublons ou les tâches oubliées, fluidifier les décisions, prévenir les conflits."],
+["raci","Soirée de diplômes, « Obtenir l'autorisation officielle de l'école » : qui est A ?",["La direction de l'école","Le traiteur","Le trésorier","Le responsable communication"],"Lecture retenue : la direction détient l'autorité finale sur l'autorisation, le chef de projet porte la demande (R). Ce cas vient de l'exercice noté, pas des slides : vérifie avec le corrigé du prof."],
 ["raci","Soirée de diplômes, « Suivre le budget » : qui est logiquement R ?",["Le trésorier","La direction de l'école","Le responsable communication","Le responsable logistique"],"Le trésorier exécute le suivi ; le chef de projet en rend compte (A)."],
 ["raci","Risque vs problème :",["Risque : potentiel. Problème : déjà survenu, avec un impact réel","Risque : déjà survenu. Problème : potentiel","Risque : interne. Problème : externe","Risque : faible criticité. Problème : forte criticité"],"« Le fournisseur pourrait avoir du retard » est un risque ; « il a une semaine de retard » est un problème."],
 ["raci","Pour identifier les risques, le cours ne cite PAS :",["Le calcul du TRI","Les échanges avec les PP","Une séance de réflexion en équipe","L'analyse du contexte"],"Penser planification, budget, ressources, contraintes, puis consigner dans un registre des risques."],
@@ -314,7 +379,8 @@ const Q=[
 // ================= CALCULS
 ["calc","Tâche : O = 4 j, M = 6 j, P = 14 j. Durée PERT ?",["7 j","8 j","6 j","9 j"],"(4 + 24 + 14) / 6 = 7."],
 ["calc","Tâche : O = 2 j, M = 5 j, P = 14 j. Durée PERT ?",["6 j","7 j","5 j","8 j"],"(2 + 20 + 14) / 6 = 6."],
-["calc","Lot : O = 10 k€, M = 12 k€, P = 20 k€. Coût estimé (3 points pondérés) ?",["13 k€","14 k€","12 k€","15 k€"],"(10 + 48 + 20) / 6 = 13."],
+["calc","Lot : O = 10 k€, M = 12 k€, P = 20 k€. Coût estimé (3 points pondérés) ?",["13 k€","16 k€","12 k€","15 k€"],"(10 + 48 + 20) / 6 = 13. Attention : la slide coûts (S3) décrit l'estimation 3 points comme une moyenne simple, (10 + 12 + 20) / 3 = 14 k€. La pondération par 4 vient du PERT (S2)."],
+["calc","Selon la slide coûts (S3), lot : O = 10 k€, M = 12 k€, P = 20 k€. Estimation 3 points ?",["14 k€ (moyenne simple)","13 k€ (moyenne simple)","12 k€ (moyenne simple)","42 k€ (moyenne simple)"],"S3 : « on prend la moyenne entre l'optimiste, le pessimiste et le plus probable » : (10 + 12 + 20) / 3 = 14. À ne pas confondre avec la formule pondérée du PERT."],
 ["calc","Sévérité 4, fréquence 3. Criticité et niveau ?",["12, moyen","12, élevé","7, moyen","7, faible"],"4 × 3 = 12, tranche 7-12."],
 ["calc","Sévérité 5, fréquence 3. Criticité et niveau ?",["15, élevé","15, moyen","8, moyen","8, faible"],"5 × 3 = 15, tranche 13-25."],
 ["calc","Risque 1 : sévérité 5, fréquence 1. Risque 2 : sévérité 3, fréquence 4. Lequel traiter d'abord ?",["Le risque 2 (12 contre 5)","Le risque 1 (catastrophique)","Les deux (même priorité)","Aucun (tous deux faibles)"],"Le plus sévère n'est pas forcément le plus critique."],
@@ -367,12 +433,117 @@ const Q=[
 ["vrai","Quelle affirmation est exacte ?",["Un portefeuille a toujours des implications stratégiques pour l'entreprise","Un portefeuille est piloté par un chef de projet","Un portefeuille est un sous-ensemble d'un programme","Un portefeuille regroupe les tâches d'un projet"],"Il est piloté globalement."]
 ];
 
+const W={
+"Mode projet vs mode récurrent : quelle combinaison décrit le mode projet ?":{
+ "Faible incertitude, cash-flow positif, crée les activités futures":"Faible incertitude et cash-flow positif décrivent le mode récurrent.",
+ "Forte incertitude, cash-flow positif, maintient l'existant":"Maintenir l'existant avec un cash-flow positif, c'est le mode récurrent.",
+ "Faible incertitude, cash-flow négatif, maintient l'existant":"Le mode récurrent a un cash-flow positif ; le projet, lui, est incertain."},
+"Projet vs programme : quelle ligne est correcte ?":{
+ "Projet : objectifs stratégiques, directeur de projet. Programme : livrables précis, chef de programme":"Rôles inversés : le programme porte les objectifs stratégiques.",
+ "Projet : long terme, périmètre large. Programme : temporaire, périmètre limité":"C'est l'inverse : le projet est temporaire et limité.",
+ "Projet et programme : même périmètre, seule la durée change":"Le programme englobe plusieurs projets : son périmètre est plus large."},
+"Dans « devenir une banque 100 % digitale d'ici 2027 », la migration vers le cloud est :":{
+ "Le programme lui-même":"Le programme, c'est la transformation digitale dans son ensemble.",
+ "Un portefeuille":"Le portefeuille est au-dessus des programmes."},
+"Diagramme Cheap / Fast / Good : que donne Cheap + Good ?":{
+ "Expensive":"Expensive = Fast + Good.","Minimal":"Minimal = Cheap + Fast.","Nonexistent":"Nonexistent = les trois à la fois."},
+"Classez : bâtiment, rapport d'audit, prototype, formation.":{
+ "Tangibles : bâtiment, rapport d'audit. Intangibles : prototype, formation":"Un rapport d'audit est intangible ; un prototype est physique, donc tangible.",
+ "Tangibles : prototype, formation. Intangibles : bâtiment, rapport d'audit":"Une formation est intangible ; un bâtiment est tangible."},
+"Planning vs scheduling :":{
+ "Planning = dates et personnes (tactique). Scheduling = quoi et comment (stratégique)":"Inversé : le planning est stratégique (quoi, comment), le scheduling tactique (dates, qui)."},
+"« Les murs avant le toit » : quel type de dépendance ?":{
+ "Facultative":"Facultative = choix par habitude ; ici on ne peut pas faire autrement.","Externe":"Rien d'extérieur au projet n'impose cet ordre : c'est la nature du travail."},
+"« Envoyer les invitations avant de finaliser le repas », par habitude :":{
+ "Obligatoire":"Rien n'empêche logiquement de finaliser le repas avant : c'est un choix.","Externe":"Aucun acteur extérieur n'impose cet ordre."},
+"« Récupérer le gâteau à la pâtisserie » :":{
+ "Facultative":"L'équipe ne choisit pas : la pâtisserie est hors de son contrôle.","Obligatoire":"Obligatoire = imposé par la nature du travail, pas par un tiers."},
+"« A FS+5 B » signifie :":{
+ "B finit 5 jours après la fin de A":"Ça serait du FF+5 (Finish-to-Finish).","B commence 5 jours après le début de A":"Ça serait du SS+5 (Start-to-Start)."},
+"« C doit commencer avant que D puisse commencer » :":{"FS":"FS = finir avant de commencer.","FF":"FF porte sur les deux fins.","SF":"SF : commencer avant que l'autre puisse finir."},
+"« E doit finir avant que F puisse finir » :":{"FS":"FS : finir avant que l'autre commence.","SS":"SS porte sur les deux débuts.","SF":"SF : commencer avant que l'autre puisse finir."},
+"« G doit commencer avant que H puisse finir » :":{"SS":"SS porte sur les deux débuts.","FF":"FF porte sur les deux fins.","FS":"FS : finir avant que l'autre commence."},
+"Séquencement vs préséance :":{
+ "Séquencement : comment la dépendance se traduit dans le temps. Préséance : pourquoi la tâche dépend de l'autre":"Inversé : le séquencement répond au pourquoi (obligatoire, facultative, externe)."},
+"Le lead time :":{"Ajoute un temps d'attente entre deux tâches liées":"Ça, c'est le lag time."},
+"Le lag time :":{"Fait démarrer une tâche avant la fin de la précédente":"Ça, c'est le lead time (chevauchement)."},
+"Origine des trois méthodes de planification :":{
+ "Gantt : Henry Gantt. PERT : Bernard Roy. MPM : US Navy":"Inversé : PERT = US Navy (américain), MPM = Bernard Roy (français)."},
+"GANTT vs PERT :":{
+ "Gantt : optimiser les tâches avant le démarrage. PERT : suivre l'avancement pendant la mise en œuvre":"Inversé : le Gantt suit l'exécution, le PERT optimise en amont.",
+ "Gantt : calculer le chemin critique. PERT : afficher un calendrier":"C'est le PERT qui fait ressortir le chemin critique."},
+"Représentation graphique PERT vs MPM :":{
+ "PERT : tâches en rectangles. MPM : étapes en cercles, tâches sur les flèches":"Inversé : les rectangles sont propres au MPM."},
+"Dates au plus tôt : plusieurs tâches arrivent sur la même étape. On retient :":{
+ "La date la plus faible":"On ne peut démarrer qu'après la fin de TOUTES les tâches entrantes : c'est le maximum."},
+"Marge libre :":{"Retard possible sans décaler la date de fin du projet":"Ça, c'est la marge totale."},
+"Marge totale :":{"Retard possible sans décaler la tâche suivante":"Ça, c'est la marge libre."},
+"Ce qui différencie la formule de la marge libre de celle de la marge totale :":{
+ "La date de l'étape précédente : au plus tard pour la libre, au plus tôt pour la totale":"Les deux formules utilisent la date au plus tôt de l'étape précédente ; c'est l'étape suivante qui change."},
+"En MPM (session 8), si une tâche a plusieurs successeurs, sa marge libre se calcule avec :":{
+ "Le plus grand des débuts au plus tôt des successeurs":"Avec le maximum, on retarderait le successeur qui démarre le plus tôt."},
+"Le chemin critique est :":{
+ "Le chemin le plus court du réseau, formé des tâches à marge libre nulle":"C'est le plus long, et c'est la marge TOTALE qui est nulle.",
+ "Le chemin qui comporte le plus grand nombre de tâches":"Ce qui compte, c'est la durée cumulée, pas le nombre de tâches."},
+"Une tâche a une marge totale de 5 jours et prend 3 jours de retard :":{
+ "La fin du projet recule de 3 jours":"Le retard (3 j) reste couvert par la marge totale (5 j).",
+ "La fin du projet recule de 2 jours":"Aucun recul : la marge n'est pas épuisée, il en reste 2 jours."},
+"Pavé MPM : correspondance des lettres.":{
+ "b début au plus tard, c fin au plus tard, e début au plus tôt, d fin au plus tôt":"Inversé : la ligne du haut (b, c) porte les dates au plus tôt."},
+"Pavé MPM : f et g désignent :":{"f marge libre, g marge totale":"Inversé : f = total float, g = free float."},
+"Étude de marché : marges de D (préparer l'enquête quanti).":{
+ "Totale 4, libre 4":"Un retard de D décale tout de suite F : sa marge libre est 0. C'est H qui porte la marge libre de 4."},
+"Contingence vs provision :":{
+ "Provision : imprévus. Contingence : sujet particulier encore à définir":"Inversé : la contingence couvre les imprévus."},
+"Top down vs bottom up :":{
+ "Top down : depuis le WBS, précis, long. Bottom up : tôt, rapide, peu précis":"Inversé : le bottom up part du WBS et agrège le détail."},
+"Le seuil de rentabilité (payback period) est :":{
+ "Le taux d'actualisation qui annule la VAN du projet":"Ça, c'est le TRI.","La richesse nette créée par le projet, en euros":"Ça, c'est la VAN."},
+"Formule de la VAN :":{
+ "Somme des CF × (1 + i)^t − investissement initial":"On divise par (1 + i)^t pour ramener au présent ; multiplier capitalise vers le futur.",
+ "Somme des CF − investissement initial, sans actualisation":"Sans actualisation, on ignore la valeur temps : c'est l'erreur que la VAN corrige."},
+"VAN = 0 signifie :":{
+ "Le projet est rentable, puisqu'il n'est pas déficitaire":"VAN = 0 : il couvre le rendement exigé mais ne crée pas de valeur en plus."},
+"Le TRI est :":{"Le temps de récupération exprimé en %":"Le temps de récupération, c'est le payback, exprimé en durée."},
+"Règle de décision du TRI :":{"Retenir si TRI < taux d'actualisation":"TRI < taux : le projet ne couvre pas le rendement exigé (VAN < 0)."},
+"Unités de mesure :":{"VAN en %, TRI en €, payback en durée":"Inversé : la VAN est un montant, le TRI un taux."},
+"Quel(s) indicateur(s) tiennent compte de la valeur temporelle de l'argent ?":{
+ "VAN seulement":"Le TRI aussi : c'est un taux d'actualisation.","Les trois":"Le payback n'actualise pas les flux."},
+"Achats : deux machines aux performances identiques. Comment comparer selon la session 7 ?":{
+ "VAN des coûts sur la durée d'usage, retenir la plus élevée":"On compare des coûts : le moins cher en valeur actuelle l'emporte.",
+ "Prix d'achat initial seul, retenir le plus faible des deux":"Le prix d'achat ignore énergie et maintenance : dans le cas S7, A est moins cher à l'achat mais plus cher sur 5 ans."},
+"Matrice pouvoir/intérêt : pouvoir fort, intérêt faible.":{"Tenir informé":"Tenir informé = pouvoir faible, intérêt fort."},
+"Matrice pouvoir/intérêt : pouvoir faible, intérêt fort.":{"Tenir satisfait":"Tenir satisfait = pouvoir fort, intérêt faible."},
+"RACI : R et A.":{"R valide et rend compte. A exécute la tâche":"Inversé : R = Responsible (exécutant), A = Accountable (approbateur)."},
+"RACI : C et I.":{"C : tenu au courant, communication unilatérale. I : avis sollicité, communication bilatérale":"Inversé : le C est consulté (bilatéral), le I informé (unilatéral)."},
+"Combien de A par tâche ?":{"Autant que de R":"Il peut y avoir plusieurs R, mais un seul A.","Zéro ou un":"Chaque tâche doit avoir exactement un A."},
+"Une même personne peut-elle être A et R sur une tâche ?":{"Non, jamais":"Rien ne l'interdit : seule la règle d'un A unique s'applique."},
+"Risque vs problème :":{"Risque : déjà survenu. Problème : potentiel":"Inversé : le risque est potentiel, le problème est avéré."},
+"Criticité d'un risque :":{"Sévérité + fréquence":"On multiplie : l'échelle va de 1 à 25."},
+"Le risque le plus sévère est-il forcément le premier à traiter ?":{
+ "Oui, la sévérité prime toujours":"Un risque catastrophique mais très improbable (5 × 1 = 5) passe après un risque majeur et probable."},
+"Action préventive vs corrective :":{
+ "Préventive : limite l'impact une fois survenu. Corrective : réduit la probabilité":"Inversé : la préventive agit avant, la corrective après."},
+"Processus de décision : qui décide quoi ?":{
+ "Opérationnel : comité. Tactique : chef de projet. Stratégique : équipe projet":"Inversé : le stratégique remonte au comité de pilotage ou au sponsor."},
+"Tableau des rôles : « direction stratégique, financement, résolution des problèmes de haut niveau ».":{
+ "Comité de pilotage":"Le comité supervise et approuve les changements majeurs ; le financement, c'est le sponsor."},
+"Tableau des rôles : « supervise l'avancement, approuve les changements majeurs, assure l'alignement stratégique ».":{
+ "Sponsor":"Le sponsor donne la direction et sécurise le financement ; la supervision et l'approbation des changements, c'est le comité."},
+"L'approche hybride :":{
+ "Cadrage agile global, exécution prédictive phase par phase":"Inversé : le cadre est prédictif, l'exécution agile."},
+"Tableau comparatif, ligne « Changement » :":{
+ "Prédictif : accepté. Agile : encadré. Hybride : difficile":"En prédictif, changer en cours de route est difficile et coûteux."},
+"Tableau comparatif, ligne « Livraison » :":{
+ "Prédictif : par jalons. Agile : à la fin. Hybride : fréquente":"En agile on livre souvent ; en prédictif, le client voit le résultat à la fin."}
+};
 const LS="qcm-mp-v2";
 let store={};try{store=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const $=id=>document.getElementById(id);
+const why=(q,t)=>(W[q[1]]||{})[t];
 const catName=c=>(CATS.find(x=>x[0]==c)||[0,c])[1];
 Q.forEach((q,i)=>q.id=i);
 $("nTot").textContent=Q.length;
@@ -387,7 +558,7 @@ $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)
 $("reset").addEventListener("click",()=>{if($("reset").dataset.c){store={};save();$("reset").textContent="Remettre à zéro";delete $("reset").dataset.c;renderHome()}else{$("reset").textContent="Confirmer la remise à zéro";$("reset").dataset.c=1}});
 
 let S=null,tick=null;
-function show(v){["home","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!=v));window.scrollTo(0,0)}
+function show(v){["home","quiz","result","fiche"].forEach(x=>$(x).classList.toggle("hidden",x!=v));window.scrollTo(0,0)}
 function mk(q){return{q,opts:shuffle(q[2].map((t,i)=>({t,ok:i==0}))),ans:null,flag:false}}
 
 $("goTrain").addEventListener("click",()=>{
@@ -398,10 +569,13 @@ $("goTrain").addEventListener("click",()=>{
   S={mode:"train",items:qs.map(mk),i:0,good:0};$("timer").classList.add("hidden");$("gridCard").classList.add("hidden");show("quiz");renderQ();
 });
 $("goExam").addEventListener("click",()=>{
-  S={mode:"exam",items:shuffle(Q).slice(0,20).map(mk),i:0,end:Date.now()+30*60000};
+  const QUOTA={fond:3,plan:4,cout:3,pp:2,raci:2,pilot:2,calc:3,vrai:1};let pick=[];for(const c in QUOTA)pick=pick.concat(shuffle(Q.filter(q=>q[0]==c)).slice(0,QUOTA[c]));
+  S={mode:"exam",items:shuffle(pick).map(mk),i:0,end:Date.now()+30*60000};
   $("timer").classList.remove("hidden");$("gridCard").classList.remove("hidden");show("quiz");renderQ();
   clearInterval(tick);tick=setInterval(()=>{const r=Math.max(0,S.end-Date.now()),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);$("timer").textContent=m+":"+String(s).padStart(2,"0");$("timer").classList.toggle("low",r<120000);if(!r)finishExam()},500);
 });
+$("goFiche").addEventListener("click",()=>show("fiche"));
+$("ficheBack").addEventListener("click",()=>show("home"));
 $("quit").addEventListener("click",()=>{clearInterval(tick);S=null;renderHome();show("home")});
 
 function renderQ(){
@@ -410,7 +584,7 @@ function renderQ(){
   $("qCat").textContent=catName(q[0]);$("qText").textContent=q[1];
   const done=!ex&&it.ans!==null;
   $("opts").innerHTML=it.opts.map((o,k)=>{let c="opt";if(ex&&it.ans===k)c+=" sel";if(done){if(o.ok)c+=" good";else if(it.ans===k)c+=" bad"}return `<button class="${c}" data-k="${k}"${done?" disabled":""}>${esc(o.t)}</button>`}).join("");
-  $("expl").innerHTML=done?`<div class="exp"><b class="${it.opts[it.ans].ok?"ok":"ko"}">${it.opts[it.ans].ok?"Juste.":"Faux."}</b> ${esc(q[3])}</div>`:"";
+  $("expl").innerHTML=done?(()=>{const ch=it.opts[it.ans],w=ch.ok?null:why(q,ch.t);return `<div class="exp"><b class="${ch.ok?"ok":"ko"}">${ch.ok?"Juste.":"Faux."}</b> ${w?"<b>Le piège :</b> "+esc(w)+"<br>":""}${esc(q[3])}</div>`})():"";
   if(ex){
     $("qNav").innerHTML=`<button class="btn ghost" id="pv"${S.i?"":" disabled"}>Précédente</button><button class="btn ghost" id="fl">${it.flag?"Retirer la marque":"Marquer"}</button>`+(S.i<S.items.length-1?`<button class="btn" id="nx">Suivante</button>`:`<button class="btn" id="fin">Terminer l'examen</button>`);
     $("grid").innerHTML=S.items.map((x,k)=>`<button data-g="${k}" class="${x.ans!==null?"ans ":""}${x.flag?"flag ":""}${k==S.i?"cur":""}">${k+1}</button>`).join("");
@@ -431,7 +605,7 @@ $("qNav").addEventListener("click",e=>{
 });
 $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;S.i=+b.dataset.g;renderQ()});
 
-function review(items){return items.map((it,k)=>{const r=it.opts.find(o=>o.ok).t,a=it.ans===null?null:it.opts[it.ans],ok=a&&a.ok;return `<div class="rev"><div class="tag">${k+1}. ${esc(catName(it.q[0]))}</div><div class="q">${esc(it.q[1])}</div>${a?`<div class="a ${ok?"ok":"ko"}">Ta réponse : ${esc(a.t)}</div>`:`<div class="a ko">Pas de réponse</div>`}${ok?"":`<div class="a ok">Bonne réponse : ${esc(r)}</div>`}<div class="exp">${esc(it.q[3])}</div></div>`}).join("")}
+function review(items){return items.map((it,k)=>{const r=it.opts.find(o=>o.ok).t,a=it.ans===null?null:it.opts[it.ans],ok=a&&a.ok;return `<div class="rev"><div class="tag">${k+1}. ${esc(catName(it.q[0]))}</div><div class="q">${esc(it.q[1])}</div>${a?`<div class="a ${ok?"ok":"ko"}">Ta réponse : ${esc(a.t)}</div>`:`<div class="a ko">Pas de réponse</div>`}${ok?"":`<div class="a ok">Bonne réponse : ${esc(r)}</div>`}<div class="exp">${a&&!ok&&why(it.q,a.t)?"<b>Le piège :</b> "+esc(why(it.q,a.t))+"<br>":""}${esc(it.q[3])}</div></div>`}).join("")}
 function finishExam(){
   clearInterval(tick);const it=S.items;it.forEach(x=>{if(x.ans!==null)store[x.q.id]=x.opts[x.ans].ok?1:0});save();
   const g=it.filter(x=>x.ans!==null&&x.opts[x.ans].ok).length,used=Math.round((30*60000-Math.max(0,S.end-Date.now()))/60000);
