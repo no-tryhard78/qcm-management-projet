@@ -127,9 +127,9 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12
 <div class="fs">
 <h1 style="margin-top:16px">Fiche formules</h1>
 <div class="card"><h3>Planification (PERT / MPM)</h3><table class="stack"><thead><tr><th>Notion</th><th>Formule ou règle</th></tr></thead><tbody>
-<tr><td>Durée estimée</td><td><code>(O + 4M + P) / 6</code></td></tr>
+<tr><td>Durée estimée (PERT, S2)</td><td><code>(O + 4M + P) / 6</code> : pondérée, pour les <b>durées</b></td></tr>
 <tr><td>Date au plus tôt</td><td>Date de l'étape précédente + durée ; si plusieurs tâches convergent : le <b>maximum</b></td></tr>
-<tr><td>Date au plus tard</td><td>En remontant depuis la fin : date au plus tard suivante − durée ; si plusieurs tâches partent : la plus contraignante (la plus petite)</td></tr>
+<tr><td>Date au plus tard</td><td>En remontant depuis la fin : date au plus tard suivante − durée ; si plusieurs tâches partent : la plus petite valeur (la slide dit « la plus lointaine », c'est-à-dire la plus en amont). Corrigé du prof, étude de marché : étape après B = 3, pas 7</td></tr>
 <tr><td>Marge libre</td><td><code>plus tôt étape suivante − durée − plus tôt étape précédente</code><br>MPM : début au plus tôt du successeur − fin au plus tôt (minimum si plusieurs successeurs)</td></tr>
 <tr><td>Marge totale</td><td><code>plus tard étape suivante − durée − plus tôt étape précédente</code><br>MPM : début au plus tard − début au plus tôt</td></tr>
 <tr><td>Chemin critique</td><td>Chemin le plus long, tâches à marge totale nulle ; au moins un</td></tr>
@@ -144,7 +144,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12
 <tr><td>Payback</td><td>Durée pour que les flux cumulés = investissement</td><td>Le plus court ; n'actualise pas</td></tr>
 <tr><td>Taux d'actualisation</td><td><code>taux bancaire + prime de risque</code></td><td>Souvent 10 à 15 %, fixé par la direction financière</td></tr>
 <tr><td>Actualiser un flux</td><td><code>CF / (1 + i)^t</code></td><td>Ex. 11 000 € dans 1 an à 10 % = 10 000 €</td></tr>
-<tr><td>Estimation 3 points (coûts, S3)</td><td><code>(O + M + P) / 3</code></td><td>Moyenne simple selon la slide ; ne pas confondre avec le PERT pondéré</td></tr>
+<tr><td>Estimation 3 points (coûts, S3)</td><td><code>(O + M + P) / 3</code></td><td>Moyenne simple pour les <b>coûts</b> (slide S3) ; la pondération par 4 est réservée aux durées PERT</td></tr>
 <tr><td>Contingence</td><td><code>5 à 10 % du coût total</code></td><td>Imprévus (≠ provision : sujet précis)</td></tr>
 <tr><td>Comparer 2 fournisseurs</td><td>Invest. + Σ coûts annuels actualisés</td><td>Retenir la VAN des coûts la plus faible</td></tr>
 </tbody></table>
@@ -268,6 +268,7 @@ const Q=[
 ["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nQuel est le chemin critique ?",["A-B-C-E-G-I-J","A-B-D-F-H-I-J","A-B-C-D-I-J","A-B-E-F-I-J"],"Branche quali (0,5 + 0,5 + 5 = 6 j) plus longue que la quanti (0,5 + 0,5 + 1 = 2 j)."],
 ["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nQuelle est la durée totale du projet ?",["13 jours","11 jours","9 jours","15 jours"],"1 + 2 + 0,5 + 0,5 + 5 + 2 + 2 = 13."],
 ["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nDate au plus tôt de l'étape où convergent G et H ?",["9","5","7","11"],"Branche quali : 3 + 0,5 + 0,5 + 5 = 9 ; branche quanti : 3 + 0,5 + 0,5 + 1 = 5. On garde 9."],
+["plan", "Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nDate au plus tard de l'étape qui suit B (d'où partent C et D) ?", ["3 (la plus contraignante)", "7 (via la branche D)", "5 (moyenne des deux branches)", "1 (date au plus tôt de A)"], "Corrigé du prof : 3. En remontant : via C, 3,5 − 0,5 = 3 ; via D, 7,5 − 0,5 = 7. On garde 3, sinon la branche critique C serait en retard. C'est le sens de « la date la plus lointaine » sur la slide : la plus en amont dans le temps."],
 ["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nMarges totale et libre de D ?",["Totale 4, libre 0","Totale 0, libre 0","Totale 4, libre 4","Totale 0, libre 4"],"Tout retard de D décale F, mais pas la fin du projet."],
 ["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nMarges totale et libre de H ?",["Totale 4, libre 4","Totale 4, libre 0","Totale 0, libre 4","Totale 1, libre 1"],"H finit au plus tôt à 5, l'étape suivante est au plus tôt à 9."],
 // ================= COÛTS (S3, S7)
@@ -331,7 +332,6 @@ const Q=[
 ["raci","Une même personne peut-elle être A et R sur une tâche ?",["Oui","Non, jamais","Oui, mais seulement le sponsor","Non, sauf en agile"],"Elle exécute et valide. Exemple : le chef de projet qui réserve la salle et en porte la responsabilité."],
 ["raci","Le RACI ne sert PAS à :",["Calculer la durée minimale du projet","Éviter doublons et tâches oubliées","Fluidifier la prise de décision","Prévenir les conflits de périmètre"],"La durée minimale vient du PERT."],
 ["raci","Fête d'anniversaire : « Qui va chercher le gâteau ? Qui paie le gâteau ? » illustre à quoi sert le RACI :",["Clarifier qui fait quoi pour éviter doublons et oublis","Calculer la durée totale de préparation de la fête","Fixer le budget alloué au gâteau et au traiteur","Identifier les dépendances externes du projet"],"Exemple de la slide « Pourquoi un RACI ? » : éviter les doublons ou les tâches oubliées, fluidifier les décisions, prévenir les conflits."],
-["raci","Soirée de diplômes, « Obtenir l'autorisation officielle de l'école » : qui est A ?",["La direction de l'école","Le traiteur","Le trésorier","Le responsable communication"],"Lecture retenue : la direction détient l'autorité finale sur l'autorisation, le chef de projet porte la demande (R). Ce cas vient de l'exercice noté, pas des slides : vérifie avec le corrigé du prof."],
 ["raci","Soirée de diplômes, « Suivre le budget » : qui est logiquement R ?",["Le trésorier","La direction de l'école","Le responsable communication","Le responsable logistique"],"Le trésorier exécute le suivi ; le chef de projet en rend compte (A)."],
 ["raci","Risque vs problème :",["Risque : potentiel. Problème : déjà survenu, avec un impact réel","Risque : déjà survenu. Problème : potentiel","Risque : interne. Problème : externe","Risque : faible criticité. Problème : forte criticité"],"« Le fournisseur pourrait avoir du retard » est un risque ; « il a une semaine de retard » est un problème."],
 ["raci","Pour identifier les risques, le cours ne cite PAS :",["Le calcul du TRI","Les échanges avec les PP","Une séance de réflexion en équipe","L'analyse du contexte"],"Penser planification, budget, ressources, contraintes, puis consigner dans un registre des risques."],
@@ -379,7 +379,6 @@ const Q=[
 // ================= CALCULS
 ["calc","Tâche : O = 4 j, M = 6 j, P = 14 j. Durée PERT ?",["7 j","8 j","6 j","9 j"],"(4 + 24 + 14) / 6 = 7."],
 ["calc","Tâche : O = 2 j, M = 5 j, P = 14 j. Durée PERT ?",["6 j","7 j","5 j","8 j"],"(2 + 20 + 14) / 6 = 6."],
-["calc","Lot : O = 10 k€, M = 12 k€, P = 20 k€. Coût estimé (3 points pondérés) ?",["13 k€","16 k€","12 k€","15 k€"],"(10 + 48 + 20) / 6 = 13. Attention : la slide coûts (S3) décrit l'estimation 3 points comme une moyenne simple, (10 + 12 + 20) / 3 = 14 k€. La pondération par 4 vient du PERT (S2)."],
 ["calc","Selon la slide coûts (S3), lot : O = 10 k€, M = 12 k€, P = 20 k€. Estimation 3 points ?",["14 k€ (moyenne simple)","13 k€ (moyenne simple)","12 k€ (moyenne simple)","42 k€ (moyenne simple)"],"S3 : « on prend la moyenne entre l'optimiste, le pessimiste et le plus probable » : (10 + 12 + 20) / 3 = 14. À ne pas confondre avec la formule pondérée du PERT."],
 ["calc","Sévérité 4, fréquence 3. Criticité et niveau ?",["12, moyen","12, élevé","7, moyen","7, faible"],"4 × 3 = 12, tranche 7-12."],
 ["calc","Sévérité 5, fréquence 3. Criticité et niveau ?",["15, élevé","15, moyen","8, moyen","8, faible"],"5 × 3 = 15, tranche 13-25."],
@@ -434,6 +433,7 @@ const Q=[
 ];
 
 const W={
+"Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nDate au plus tard de l'étape qui suit B (d'où partent C et D) ?":{"7 (via la branche D)":"Prendre la plus grande valeur retarderait la branche critique C-E-G : il faut la plus petite."},
 "Mode projet vs mode récurrent : quelle combinaison décrit le mode projet ?":{
  "Faible incertitude, cash-flow positif, crée les activités futures":"Faible incertitude et cash-flow positif décrivent le mode récurrent.",
  "Forte incertitude, cash-flow positif, maintient l'existant":"Maintenir l'existant avec un cash-flow positif, c'est le mode récurrent.",
