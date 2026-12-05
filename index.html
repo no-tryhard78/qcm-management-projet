@@ -41,7 +41,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .tag{font-size:13px;color:var(--mut)}
-.q{font-size:18px;font-weight:600;line-height:1.4;margin:10px 0 16px}
+.q{font-size:18px;font-weight:600;line-height:1.4;margin:10px 0 16px;white-space:pre-line}
 .opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;font-size:16px;line-height:1.4}
 .opt:hover:not(:disabled){border-color:var(--nav)}
 .opt.sel{border-color:var(--nav);background:var(--chip)}
@@ -59,7 +59,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12
 .grid button.g{background:var(--okBg);border-color:var(--ok)}.grid button.b{background:var(--koBg);border-color:var(--ko)}
 .score{font-size:44px;font-weight:700;line-height:1}
 .rev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
-.rev .q{font-size:16px;margin:4px 0 8px}.rev .a{font-size:15px;margin:2px 0}
+.rev .q{font-size:16px;margin:4px 0 8px;white-space:pre-line}.rev .a{font-size:15px;margin:2px 0}
 .a.ok{color:var(--ok)}.a.ko{color:var(--ko)}
 .hidden{display:none}
 </style>
@@ -265,11 +265,11 @@ const Q=[
 ["plan","Pavé MPM : correspondance des lettres.",["b début au plus tôt, c fin au plus tôt, e début au plus tard, d fin au plus tard","b début au plus tard, c fin au plus tard, e début au plus tôt, d fin au plus tôt","b fin au plus tôt, c début au plus tôt, e fin au plus tard, d début au plus tard","b durée, c marge totale, e marge libre, d nom de la tâche"],"a durée, X nom, f marge totale, g marge libre."],
 ["plan","Pavé MPM : f et g désignent :",["f marge totale, g marge libre","f marge libre, g marge totale","f fin au plus tôt, g début au plus tôt","f fin au plus tard, g début au plus tard"],"Slide « Description d'une tâche »."],
 ["plan","Le PERT permet tout cela SAUF :",["Répartir le budget entre les lots","Identifier les dépendances","Estimer la durée du projet","Savoir quelles tâches peuvent prendre du retard"],"Liste session 8, plus identifier les tâches et le chemin critique."],
-["plan","Étude de marché (compote) : chemin critique.",["A-B-C-E-G-I-J","A-B-D-F-H-I-J","A-B-C-D-I-J","A-B-E-F-I-J"],"Branche quali (0,5 + 0,5 + 5 = 6 j) plus longue que la quanti (0,5 + 0,5 + 1 = 2 j)."],
-["plan","Étude de marché (compote) : durée totale.",["13 jours","11 jours","9 jours","15 jours"],"1 + 2 + 0,5 + 0,5 + 5 + 2 + 2 = 13."],
-["plan","Étude de marché : date au plus tôt de l'étape où convergent G et H.",["9","5","7","11"],"Branche quali : 3 + 0,5 + 0,5 + 5 = 9 ; branche quanti : 3 + 0,5 + 0,5 + 1 = 5. On garde 9."],
-["plan","Étude de marché : marges de D (préparer l'enquête quanti).",["Totale 4, libre 0","Totale 0, libre 0","Totale 4, libre 4","Totale 0, libre 4"],"Tout retard de D décale F, mais pas la fin du projet."],
-["plan","Étude de marché : marges de H (envoyer l'enquête quanti).",["Totale 4, libre 4","Totale 4, libre 0","Totale 0, libre 4","Totale 1, libre 1"],"H finit au plus tôt à 5, l'étape suivante est au plus tôt à 9."],
+["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nQuel est le chemin critique ?",["A-B-C-E-G-I-J","A-B-D-F-H-I-J","A-B-C-D-I-J","A-B-E-F-I-J"],"Branche quali (0,5 + 0,5 + 5 = 6 j) plus longue que la quanti (0,5 + 0,5 + 1 = 2 j)."],
+["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nQuelle est la durée totale du projet ?",["13 jours","11 jours","9 jours","15 jours"],"1 + 2 + 0,5 + 0,5 + 5 + 2 + 2 = 13."],
+["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nDate au plus tôt de l'étape où convergent G et H ?",["9","5","7","11"],"Branche quali : 3 + 0,5 + 0,5 + 5 = 9 ; branche quanti : 3 + 0,5 + 0,5 + 1 = 5. On garde 9."],
+["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nMarges totale et libre de D ?",["Totale 4, libre 0","Totale 0, libre 0","Totale 4, libre 4","Totale 0, libre 4"],"Tout retard de D décale F, mais pas la fin du projet."],
+["plan","Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nMarges totale et libre de H ?",["Totale 4, libre 4","Totale 4, libre 0","Totale 0, libre 4","Totale 1, libre 1"],"H finit au plus tôt à 5, l'étape suivante est au plus tôt à 9."],
 // ================= COÛTS (S3, S7)
 ["cout","Le coût d'un projet est :",["L'ensemble des ressources financières pour réaliser tous les livrables, du début à la fin","Le prix de vente des livrables, diminué de la marge prévue par l'entreprise","La somme des achats externes engagés pendant la phase de réalisation","Le budget validé par le sponsor lors de la réunion de lancement"],"Et c'est une prévision, pas qu'une addition de dépenses."],
 ["cout","Que couvre la gestion des coûts ?",["Planifier, estimer, budgéter, financer, gérer et contrôler les coûts","Enregistrer les factures et payer les fournisseurs du projet","Calculer la VAN et le TRI avant le lancement uniquement","Comparer les devis lors de l'appel d'offres"],"Pour rester dans le budget approuvé."],
@@ -389,9 +389,9 @@ const Q=[
 ["calc","À 10 %, que valent aujourd'hui 11 000 € reçus dans 1 an ?",["10 000 €","9 900 €","11 000 €","12 100 €"],"11 000 / 1,10."],
 ["calc","À 10 %, que valent aujourd'hui 5 000 € reçus dans 2 ans ?",["≈ 4 132 €","≈ 4 545 €","4 000 €","≈ 4 500 €"],"5 000 / 1,1² = 5 000 / 1,21."],
 ["calc","Investissement 100 000 €, flux 30 / 40 / 50 / 30 k€, taux 10 %. VAN ?",["≈ 18 387 €","50 000 €","≈ 8 400 €","≈ 28 000 €"],"Exercice de la session 3. Somme actualisée ≈ 118 387 €."],
-["calc","Même projet (100 k€ ; 30, 40, 50, 30 k€). TRI ?",["≈ 18 %","≈ 10 %","≈ 12 %","≈ 25 %"],"Supérieur aux 10 % exigés, cohérent avec VAN > 0."],
+["calc","Investissement 100 000 €, flux 30 / 40 / 50 / 30 k€ sur 4 ans. TRI ?",["≈ 18 %","≈ 10 %","≈ 12 %","≈ 25 %"],"Supérieur aux 10 % exigés, cohérent avec VAN > 0."],
 ["calc","Machine 10 000 €, 4 000 €/an d'économies pendant 3 ans, taux 5 %. VAN ?",["≈ 893 €","2 000 €","≈ 1 200 €","≈ −893 €"],"Les 12 000 € valent ≈ 10 893 € aujourd'hui."],
-["calc","Même machine (10 000 € ; 4 000 €/an ; 3 ans). TRI et conclusion avec un taux exigé de 6 % ?",["≈ 9,7 %, projet intéressant","≈ 9,7 %, projet non rentable","≈ 5 %, projet non rentable","≈ 20 %, projet intéressant"],"9,7 % > 6 %."],
+["calc","Machine à 10 000 €, 4 000 €/an d'économies pendant 3 ans, taux exigé 6 %. TRI et conclusion ?",["≈ 9,7 %, projet intéressant","≈ 9,7 %, projet non rentable","≈ 5 %, projet non rentable","≈ 20 %, projet intéressant"],"9,7 % > 6 %."],
 ["calc","Investissement 50 000 €, 20 000 €/an pendant 3 ans, taux 10 %. VAN ?",["≈ −263 €","+10 000 €","≈ +263 €","≈ +4 900 €"],"20 000 × (1/1,1 + 1/1,21 + 1/1,331) ≈ 49 737 €. Les 60 k€ bruts sont trompeurs."],
 ["calc","Investissement 60 000 €, flux 10 / 20 / 30 / 20 k€, taux 8 %. VAN ?",["≈ +4 922 €","+20 000 €","≈ −4 922 €","≈ +12 000 €"],"Somme actualisée ≈ 64 922 €. TRI ≈ 11,2 %, supérieur à 8 %."],
 ["calc","Investissement 50 000 €, 15 000 €/an pendant 5 ans, taux 12 %. VAN et TRI ?",["VAN ≈ +4 072 €, TRI ≈ 15,2 %","VAN ≈ +25 000 €, TRI ≈ 15,2 %","VAN ≈ −4 072 €, TRI ≈ 10 %","VAN ≈ +4 072 €, TRI ≈ 12 %"],"Facteur d'actualisation 5 ans à 12 % ≈ 3,605."],
@@ -399,22 +399,22 @@ const Q=[
 ["calc","Investissement 60 000 €, flux 10 / 20 / 30 / 20 k€. Payback ?",["3 ans","2 ans","2,5 ans","3,5 ans"],"10 + 20 + 30 = 60 k€ à la fin de l'année 3."],
 ["calc","Un projet a un TRI de 11 % et une VAN calculée à 8 %. Signe de cette VAN ?",["Positive","Négative","Nulle","Impossible à dire"],"Le taux utilisé (8 %) est inférieur au TRI."],
 ["calc","Projet A : VAN 25 k€, TRI 14 %. Projet B : VAN 18 k€, TRI 16 %. Règle par défaut du cours ?",["Retenir A","Retenir B","Rejeter les deux","Retenir celui au payback le plus long"],"On choisit la VAN la plus élevée."],
-["calc","Cas S7 (6 %, 5 ans). A : 80 000 € + 12 000 € énergie + 8 000 € maintenance par an. VAN des coûts de A ?",["≈ 164 248 €","180 000 €","≈ 156 000 €","≈ 142 548 €"],"80 000 + 20 000 × 4,2124 ≈ 164 248 €."],
-["calc","Cas S7 (6 %, 5 ans). B : 92 000 € + 7 000 € énergie + 5 000 € maintenance par an. VAN des coûts de B ?",["≈ 142 548 €","152 000 €","≈ 164 248 €","≈ 134 000 €"],"92 000 + 12 000 × 4,2124 ≈ 142 548 €."],
-["calc","Cas S7 sur la VAN des coûts : quel fournisseur retenir ?",["B, environ 21 700 € de moins sur 5 ans","A, car son investissement initial est plus faible","A, environ 21 700 € de moins sur 5 ans","Indifférent, les deux coûtent pareil"],"B coûte 12 000 € de plus à l'achat, mais 8 000 € de moins par an."],
-["calc","Cas TRI S7 : A = 80 000 € pour 20 000 €/an, B = 92 000 € pour 24 000 €/an, 5 ans, minimum exigé 6 %. TRI ?",["A ≈ 7,9 %, B ≈ 9,6 %","A ≈ 9,6 %, B ≈ 7,9 %","A ≈ 25 %, B ≈ 26 %","A ≈ 4 %, B ≈ 3,8 %"],"Les deux dépassent 6 %. B a le meilleur TRI (et la meilleure VAN : ≈ 9 097 € contre ≈ 4 247 €)."],
-["calc","Cas TRI S7 : paybacks de A (80 k€ ; 20 k€/an) et B (92 k€ ; 24 k€/an) ?",["A 4 ans, B ≈ 3,8 ans","A ≈ 3,8 ans, B 4 ans","A 4 ans, B 4 ans","A 5 ans, B ≈ 4,6 ans"],"80/20 = 4 ; 92/24 ≈ 3,83."],
-["calc","Réseau : A 3 j ; B 2 j et C 5 j après A ; D 4 j après B et C. Durée du projet ?",["12 j","9 j","14 j","10 j"],"Chemin critique A-C-D."],
-["calc","Même réseau (A 3, B 2, C 5, D 4). Marges totale et libre de B ?",["3 et 3","0 et 0","3 et 0","2 et 3"],"B finit au plus tôt à 5, D démarre au plus tôt à 8."],
+["calc","Cas fournisseurs (cours S7), comparaison sur 5 ans au taux de 6 %. Machine A : investissement 80 000 €, énergie 12 000 €/an, maintenance 8 000 €/an. Machine B : investissement 92 000 €, énergie 7 000 €/an, maintenance 5 000 €/an.\nVAN des coûts de A ?",["≈ 164 248 €","180 000 €","≈ 156 000 €","≈ 142 548 €"],"80 000 + 20 000 × 4,2124 ≈ 164 248 €."],
+["calc","Cas fournisseurs (cours S7), comparaison sur 5 ans au taux de 6 %. Machine A : investissement 80 000 €, énergie 12 000 €/an, maintenance 8 000 €/an. Machine B : investissement 92 000 €, énergie 7 000 €/an, maintenance 5 000 €/an.\nVAN des coûts de B ?",["≈ 142 548 €","152 000 €","≈ 164 248 €","≈ 134 000 €"],"92 000 + 12 000 × 4,2124 ≈ 142 548 €."],
+["calc","Cas fournisseurs (cours S7), comparaison sur 5 ans au taux de 6 %. Machine A : investissement 80 000 €, énergie 12 000 €/an, maintenance 8 000 €/an. Machine B : investissement 92 000 €, énergie 7 000 €/an, maintenance 5 000 €/an.\nSur la VAN des coûts, quel fournisseur retenir ?",["B, environ 21 700 € de moins sur 5 ans","A, car son investissement initial est plus faible","A, environ 21 700 € de moins sur 5 ans","Indifférent, les deux coûtent pareil"],"B coûte 12 000 € de plus à l'achat, mais 8 000 € de moins par an."],
+["calc","Cas TRI (cours S7), rentabilité minimum exigée 6 %. Machine A : investissement 80 000 €, économies 20 000 €/an pendant 5 ans. Machine B : investissement 92 000 €, économies 24 000 €/an pendant 5 ans.\nTRI de chaque machine ?",["A ≈ 7,9 %, B ≈ 9,6 %","A ≈ 9,6 %, B ≈ 7,9 %","A ≈ 25 %, B ≈ 26 %","A ≈ 4 %, B ≈ 3,8 %"],"Les deux dépassent 6 %. B a le meilleur TRI (et la meilleure VAN : ≈ 9 097 € contre ≈ 4 247 €)."],
+["calc","Cas TRI (cours S7), rentabilité minimum exigée 6 %. Machine A : investissement 80 000 €, économies 20 000 €/an pendant 5 ans. Machine B : investissement 92 000 €, économies 24 000 €/an pendant 5 ans.\nPayback de chaque machine ?",["A 4 ans, B ≈ 3,8 ans","A ≈ 3,8 ans, B 4 ans","A 4 ans, B 4 ans","A 5 ans, B ≈ 4,6 ans"],"80/20 = 4 ; 92/24 ≈ 3,83."],
+["calc","Réseau : A 3 j (départ) ; B 2 j et C 5 j après A ; D 4 j après B et C.\nDurée du projet ?",["12 j","9 j","14 j","10 j"],"Chemin critique A-C-D."],
+["calc","Réseau : A 3 j (départ) ; B 2 j et C 5 j après A ; D 4 j après B et C.\nMarges totale et libre de B ?",["3 et 3","0 et 0","3 et 0","2 et 3"],"B finit au plus tôt à 5, D démarre au plus tôt à 8."],
 ["calc","Deux tâches de 4 j et 6 j démarrent à J2 et convergent vers une étape. Date au plus tôt de l'étape ?",["J8","J6","J12","J10"],"On retient le maximum : 2 + 6."],
-["calc","Cas MPM S8 (A6, B4, C10 au départ ; D3, E33 après A ; F20, G19 après B,C ; H15 après D ; I7 après E,F ; J21 après G). Durée du projet ?",["50 j","43 j","46 j","39 j"],"Fin = max(I à 46, J à 50, H à 24) = 50."],
-["calc","Cas MPM S8 : chemin critique ?",["C-G-J","A-E-I","C-F-I","A-D-H"],"10 + 19 + 21 = 50 ; A-E-I ne fait que 46."],
-["calc","Cas MPM S8 : marge totale de E (33 j après A) ?",["4 j","0 j","26 j","13 j"],"E commence au plus tôt à 6, au plus tard à 10."],
-["calc","Cas MPM S8 : marges de F (20 j après B et C) ?",["Totale 13, libre 9","Totale 9, libre 13","Totale 13, libre 0","Totale 0, libre 0"],"F finit au plus tôt à 30, I démarre au plus tôt à 39 (libre 9) ; I démarre au plus tard à 43 (totale 13)."],
-["calc","Cas MPM S8 : marges de D (3 j après A) ?",["Totale 26, libre 0","Totale 26, libre 26","Totale 0, libre 0","Totale 4, libre 0"],"Valeurs de la slide (D : 6 / 9, au plus tard 32 / 35). Le retard se transmet à H, qui porte la marge libre de 26."],
-["calc","Cas MPM S8 : marge totale de A (6 j au départ) ?",["4 j","0 j","26 j","6 j"],"A est contrainte par E (début au plus tard 10)."],
-["calc","Réseau : A 2 ; B 4 et C 3 après A ; D 5 après B ; E 2 après C ; F 3 après D et E. Durée et chemin critique ?",["14 j, A-B-D-F","10 j, A-C-E-F","14 j, A-C-E-F","12 j, A-B-D-F"],"2 + 4 + 5 + 3 = 14 ; branche C-E = 5 j contre 9 j pour B-D."],
-["calc","Même réseau (A2, B4, C3, D5, E2, F3). Marges de C ?",["Totale 4, libre 0","Totale 4, libre 4","Totale 0, libre 0","Totale 2, libre 0"],"La marge libre de la branche est portée par E (totale 4, libre 4)."],
+["calc","Cas MPM (cours S8). Tâches : A 6 j, B 4 j, C 10 j au départ ; D 3 j et E 33 j après A ; F 20 j et G 19 j après B et C ; H 15 j après D ; I 7 j après E et F ; J 21 j après G.\nDurée du projet ?",["50 j","43 j","46 j","39 j"],"Fin = max(I à 46, J à 50, H à 24) = 50."],
+["calc","Cas MPM (cours S8). Tâches : A 6 j, B 4 j, C 10 j au départ ; D 3 j et E 33 j après A ; F 20 j et G 19 j après B et C ; H 15 j après D ; I 7 j après E et F ; J 21 j après G.\nChemin critique ?",["C-G-J","A-E-I","C-F-I","A-D-H"],"10 + 19 + 21 = 50 ; A-E-I ne fait que 46."],
+["calc","Cas MPM (cours S8). Tâches : A 6 j, B 4 j, C 10 j au départ ; D 3 j et E 33 j après A ; F 20 j et G 19 j après B et C ; H 15 j après D ; I 7 j après E et F ; J 21 j après G.\nMarge totale de E ?",["4 j","0 j","26 j","13 j"],"E commence au plus tôt à 6, au plus tard à 10."],
+["calc","Cas MPM (cours S8). Tâches : A 6 j, B 4 j, C 10 j au départ ; D 3 j et E 33 j après A ; F 20 j et G 19 j après B et C ; H 15 j après D ; I 7 j après E et F ; J 21 j après G.\nMarges totale et libre de F ?",["Totale 13, libre 9","Totale 9, libre 13","Totale 13, libre 0","Totale 0, libre 0"],"F finit au plus tôt à 30, I démarre au plus tôt à 39 (libre 9) ; I démarre au plus tard à 43 (totale 13)."],
+["calc","Cas MPM (cours S8). Tâches : A 6 j, B 4 j, C 10 j au départ ; D 3 j et E 33 j après A ; F 20 j et G 19 j après B et C ; H 15 j après D ; I 7 j après E et F ; J 21 j après G.\nMarges totale et libre de D ?",["Totale 26, libre 0","Totale 26, libre 26","Totale 0, libre 0","Totale 4, libre 0"],"Valeurs de la slide (D : 6 / 9, au plus tard 32 / 35). Le retard se transmet à H, qui porte la marge libre de 26."],
+["calc","Cas MPM (cours S8). Tâches : A 6 j, B 4 j, C 10 j au départ ; D 3 j et E 33 j après A ; F 20 j et G 19 j après B et C ; H 15 j après D ; I 7 j après E et F ; J 21 j après G.\nMarge totale de A ?",["4 j","0 j","26 j","6 j"],"A est contrainte par E (début au plus tard 10)."],
+["calc","Réseau : A 2 j (départ) ; B 4 j et C 3 j après A ; D 5 j après B ; E 2 j après C ; F 3 j après D et E.\nDurée et chemin critique ?",["14 j, A-B-D-F","10 j, A-C-E-F","14 j, A-C-E-F","12 j, A-B-D-F"],"2 + 4 + 5 + 3 = 14 ; branche C-E = 5 j contre 9 j pour B-D."],
+["calc","Réseau : A 2 j (départ) ; B 4 j et C 3 j après A ; D 5 j après B ; E 2 j après C ; F 3 j après D et E.\nMarges totale et libre de C ?",["Totale 4, libre 0","Totale 4, libre 4","Totale 0, libre 0","Totale 2, libre 0"],"La marge libre de la branche est portée par E (totale 4, libre 4)."],
 ["calc","Réseau : A 5 et B 3 au départ ; C 4 après A ; D 6 après A et B ; E 2 après C ; F 3 après D et E. Combien de chemins critiques ?",["Deux : A-C-E-F et A-D-F","Un seul : A-D-F","Un seul : A-C-E-F","Deux : A-D-F et B-D-F"],"Les deux branches font 14 j. Seule B a de la marge (2 j)."],
 // ================= AFFIRMATION EXACTE (faits non testés ailleurs sous cette forme)
 ["vrai","Quelle affirmation est exacte ?",["Le PERT vise à trouver la durée minimale du projet", "Le PERT sert surtout à suivre les dépenses réelles", "Le PERT se lit sur un calendrier, comme le Gantt", "Le PERT ne s'utilise qu'une fois le projet lancé"],"Il organise les tâches en réseau avant le démarrage."],
@@ -491,7 +491,7 @@ const W={
 "Pavé MPM : correspondance des lettres.":{
  "b début au plus tard, c fin au plus tard, e début au plus tôt, d fin au plus tôt":"Inversé : la ligne du haut (b, c) porte les dates au plus tôt."},
 "Pavé MPM : f et g désignent :":{"f marge libre, g marge totale":"Inversé : f = total float, g = free float."},
-"Étude de marché : marges de D (préparer l'enquête quanti).":{
+"Étude de marché (cours S2). Tâches : A 1 j (départ) ; B 2 j après A ; C 0,5 j et D 0,5 j après B ; E 0,5 j après C ; F 0,5 j après D ; G 5 j après E ; H 1 j après F ; I 2 j après G et H ; J 2 j après I.\nMarges totale et libre de D ?":{
  "Totale 4, libre 4":"Un retard de D décale tout de suite F : sa marge libre est 0. C'est H qui porte la marge libre de 4."},
 "Contingence vs provision :":{
  "Provision : imprévus. Contingence : sujet particulier encore à définir":"Inversé : la contingence couvre les imprévus."},
@@ -581,7 +581,7 @@ $("quit").addEventListener("click",()=>{clearInterval(tick);S=null;renderHome();
 function renderQ(){
   const it=S.items[S.i],q=it.q,ex=S.mode=="exam";
   $("qMeta").textContent=`Question ${S.i+1} / ${S.items.length}`+(ex?"":` · ${S.good} juste${S.good>1?"s":""}`);
-  $("qCat").textContent=catName(q[0]);$("qText").textContent=q[1];
+  $("qCat").textContent=catName(q[0]);{const t=q[1].split("\n");$("qText").innerHTML=t.length>1?`<span style="display:block;font-weight:400;font-size:15px;background:var(--chip);border-radius:10px;padding:10px 12px;margin-bottom:10px">${esc(t[0])}</span>${esc(t.slice(1).join(" "))}`:esc(q[1])}
   const done=!ex&&it.ans!==null;
   $("opts").innerHTML=it.opts.map((o,k)=>{let c="opt";if(ex&&it.ans===k)c+=" sel";if(done){if(o.ok)c+=" good";else if(it.ans===k)c+=" bad"}return `<button class="${c}" data-k="${k}"${done?" disabled":""}>${esc(o.t)}</button>`}).join("");
   $("expl").innerHTML=done?(()=>{const ch=it.opts[it.ans],w=ch.ok?null:why(q,ch.t);return `<div class="exp"><b class="${ch.ok?"ok":"ko"}">${ch.ok?"Juste.":"Faux."}</b> ${w?"<b>Le piège :</b> "+esc(w)+"<br>":""}${esc(q[3])}</div>`})():"";
